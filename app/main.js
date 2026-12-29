@@ -984,6 +984,9 @@ dark.addEventListener?.('change',theme)
 standAlone.addEventListener?.('change',localize)
 if(isDesktop){
   window.snipdewCloseGuard=()=>{
+    const typing=$('#sheet[open] [data-text-entry]')
+    const editing=$('#sheet[open] #word-input')
+    if(typing?.value.trim()||(editing&&editing.value!==editing.defaultValue))return t('closeDraft')
     if(!pages.length||isExample())return ''
     if(working)return t('closeScan')
     const text=pretty()

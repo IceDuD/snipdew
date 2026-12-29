@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { accepted, changeOrder, clean, collect, defaultPrefs, displayText, format, listLines, orderedRows, plainPages, preferences, regroup, renderTitle, replaceOrder, sortPages, validPages } from '../app/core.js'
 import { names, resolveLanguage, rows, translator } from '../app/locale.js'
 import { dragBox, sourceBox } from '../app/region.js'
@@ -11,6 +12,16 @@ const makePages=(...groups)=>{
 }
 const cn=translator('zh-Hans')
 const p=defaultPrefs
+test('install identity and URL stay inside this project on a shared Pages origin',async()=>{
+  const url=new URL('https://icedud.github.io/snipdew/')
+  const file=new URL('../manifest.webmanifest',import.meta.url)
+  const manifest=JSON.parse(await readFile(file,'utf8'))
+  const start=new URL(manifest.start_url,url)
+  assert.equal(start.href,url.href)
+  assert.equal(new URL(manifest.scope,url).href,url.href)
+  assert.equal(new URL(manifest.id,start.origin).href,url.href)
+  assert.ok(manifest.icons.some(i=>i.sizes==='512x512'&&i.purpose==='maskable'))
+})
 test('builds the numbered clipboard format from the final number of visible entries',()=>{
   const pages=makePages(['  sunlight','in  the air','dusk'],['DUSK','catch up','focus on sth'])
   const result=collect(pages,p)
