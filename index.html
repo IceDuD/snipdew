@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fafbff" id="theme-color">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="多张背词截图，自动整理成一份可复制的英文词单。Snipdew turns vocabulary screenshots into a clean, editable word list on your device.">
+  <meta property="og:title" content="Snipdew · 拾词">
+  <meta property="og:description" content="Screenshots to word lists, right on your device. 把多张英语学习截图变成一份词单。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://icedud.github.io/snipdew/">
+  <meta property="og:image" content="https://icedud.github.io/snipdew/docs/cover.png">
+  <meta property="og:image:alt" content="Snipdew makes one editable word list from multiple screenshots.">
+  <meta property="og:site_name" content="Snipdew · 拾词">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="apple-mobile-web-app-title" content="Snipdew">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="canonical" href="https://icedud.github.io/snipdew/">
+  <link rel="icon" type="image/svg+xml" href="./icons/mark.svg">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preload" as="font" type="font/woff2" href="./app/fonts/body.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="./app/fonts/title.woff2" crossorigin>
+  <link rel="preload" as="image" href="./app/art/plush.webp">
+  <link rel="stylesheet" href="./app/style.css">
+  <link rel="modulepreload" href="./app/locale.js">
+  <link rel="modulepreload" href="./app/core.js">
+  <link rel="modulepreload" href="./app/library.js">
+  <link rel="modulepreload" href="./app/spot.js">
+  <link rel="modulepreload" href="./app/icons.js">
+  <link rel="modulepreload" href="./app/sheets.js">
+  <link rel="modulepreload" href="./app/offline.js">
+  <link rel="modulepreload" href="./app/region.js">
+  <title>拾词 · Snipdew</title>
+  <script type="module" src="./app/main.js"></script>
+</head>
+<body>
+  <div class="aura" aria-hidden="true"></div>
+  <div id="site">
+    <header class="top">
+      <div class="brand"><img width="34" height="34" src="./icons/mark.svg" alt=""><span>Snipdew</span><b id="cn-label">拾词</b></div>
+      <nav>
+        <button type="button" class="btn mild compact" id="install" data-act="install" data-icon="mobile" data-t="install" hidden></button>
+        <button type="button" class="round" data-act="library" data-icon="library" data-tip="library"></button>
+        <button type="button" class="round" data-act="settings" data-icon="gear" data-tip="settings"></button>
+      </nav>
+    </header>
+    <main>
+      <section id="home">
+        <div class="intro">
+          <div id="stage">
+            <div class="flares" aria-hidden="true">
+              <i class="star a"></i><i class="star b"></i><i class="star c"></i>
+              <i class="dewdot d"></i><i class="dewdot e"></i>
+            </div>
+            <div id="home-spot">
+              <button type="button" id="spot" data-tip="spot">
+                <canvas width="224" height="224" aria-hidden="true"></canvas>
+                <img data-layer="body" src="./app/art/plush.webp" width="140" height="128" alt="">
+                <img data-layer="eyes" src="./app/art/eyes.webp" width="42" height="22" alt="">
+                <img data-layer="cap" src="./app/art/cap.webp" width="104" height="64" alt="">
+              </button>
+            </div>
+          </div>
+          <h1 id="hero">把截图变成<em>词单</em></h1>
+          <p class="brief" data-t="brief">一次选多张，自动提取英文单词和短语</p>
+          <div class="actions">
+            <button type="button" id="choose" class="btn primary" data-act="choose" data-icon="add" data-t="choose">选择截图</button>
+            <button type="button" id="paste" class="btn secondary" data-act="paste" data-icon="paste" data-t="paste" data-tip="pasteHint">粘贴</button>
+          </div>
+          <div class="after">
+            <span class="drag-hint" data-t="drag"></span>
+            <button type="button" id="demo" class="quiet" data-act="demo"><span data-t="demo"></span><span data-icon="right"></span></button>
+          </div>
+          <div id="resume" hidden>
+            <button type="button" class="btn mild compact" data-act="restore" data-icon="history" data-t="restore"></button>
+            <button type="button" class="round" data-act="discard" data-icon="close" data-tip="remove"></button>
+          </div>
+        </div>
+      </section>
+      <section id="editor" hidden>
+        <div id="shelf">
+          <div class="images">
+            <button type="button" class="thumb add" data-act="choose" data-icon="add" data-tip="add"></button>
+            <div class="strip" id="strip"></div>
+          </div>
+          <div id="work-spot"></div>
+        </div>
+        <div class="head">
+          <div class="summary">
+            <h1 id="list-title" tabindex="-1"></h1>
+            <div id="meta"></div>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="round" data-act="save" id="save" data-icon="book" data-tip="save"></button>
+            <button type="button" class="round" data-act="more" data-icon="more" data-tip="more"></button>
+          </div>
+        </div>
+        <div id="job" hidden><div role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bar"><span></span></div>
+          <button type="button" class="quiet" data-icon="stop" data-act="stop" data-t="stop"></button>
+        </div>
+        <div id="editor-notice" hidden></div>
+        <div class="list">
+          <div id="rows"></div>
+          <button type="button" id="add-word" class="btn quiet" data-icon="add" data-t="addWord" data-act="addWord"></button>
+        </div>
+        <div class="dock">
+          <div class="dock-inner">
+            <button type="button" id="format" class="btn secondary" data-act="format" data-icon="settings" data-t="format"></button>
+            <button type="button" id="copy" class="btn primary" data-act="copy" data-icon="copy" data-t="copy"></button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <button type="button" id="privacy" class="quiet" data-act="privacy" data-icon="shield" data-t="privacy"></button>
+    </footer>
+  </div>
+  <input type="file" id="files" accept="image/*" multiple hidden>
+  <div id="drop" hidden><div data-icon="image" data-t="drop"></div></div>
+  <dialog id="sheet" aria-labelledby="sheet-name"><div class="sheet-body"></div></dialog>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <div id="live" role="status" class="sr-only"></div>
+  <noscript>需要开启 JavaScript 才能在本机识别图片。Enable JavaScript to read images on this device.</noscript>
+</body>
+</html>

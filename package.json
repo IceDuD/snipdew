@@ -1,0 +1,16 @@
+{
+  "name": "snipdew",
+  "version": "1.0.0",
+  "description": "Local English vocabulary screenshot reader for web and Windows.",
+  "type": "module",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test test/*.test.mjs",
+    "build:sw": "node scripts/cache.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

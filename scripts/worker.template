@@ -1,0 +1,135 @@
+const BASE=self.registration.scope
+const PREFIX='snipdew:'+BASE+':'
+const NAME=PREFIX+VERSION
+const urls=FILES.map(file=>new URL(file,BASE).href)
+const known=new Set(urls)
+const index=new URL('./index.html',BASE).href
+async function expected(body,i){
+  const digest=await crypto.subtle.digest('SHA-256',body)
+  const hash=btoa(String.fromCharCode(...new Uint8Array(digest)))
+  return CHECKS[i].slice(1).includes(hash)
+}
+
+let pending
+function fill(){
+  pending??=stageAssets().finally(()=>{pending=null})
+  return pending
+}
+// The incoming worker owns a separate cache. A partially downloaded revision
+// cannot take control. Reuse unchanged assets after checking their exact bytes.
+async function stageAssets(){
+  const cache=await caches.open(NAME)
+  const names=(await caches.keys()).filter(k=>k.startsWith(PREFIX)&&k!==NAME)
+  const old=await Promise.all(names.map(name=>caches.open(name)))
+  const sizes=CHECKS.map(row=>row[0]),got=sizes.map(()=>0)
+  const total=sizes.reduce((a,b)=>a+b,0)
+  let last=0
+  function count(i,bytes){
+    got[i]=Math.min(bytes,sizes[i])
+    const now=Date.now()
+    if(now-last<130)return
+    last=now
+    const progress=got.reduce((a,b)=>a+b,0)/total
+    self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{
+      for(const page of list)if(page.url.startsWith(BASE))page.postMessage({cmd:'snipdew-download',progress})
+    }).catch(()=>{})
+  }
+  async function matches(res,i){
+    if(!res?.ok||res.redirected)return false
+    const response=res.clone()
+    let body
+    if(sizes[i]>500000&&response.body){
+      const reader=response.body.getReader(),chunks=[]
+      let length=0
+      for(;;){
+        const part=await reader.read()
+        if(part.done)break
+        length+=part.value.byteLength
+        if(length>12000000){reader.cancel().catch(()=>{});return false}
+        chunks.push(part.value)
+        count(i,length)
+      }
+      body=await new Blob(chunks).arrayBuffer()
+    }else body=await response.arrayBuffer()
+    return expected(body,i)
+  }
+  async function stage(url,i){
+    for(const previous of [cache,...old]){
+      const res=await previous.match(url)
+      if(res&&await matches(res,i)){
+        if(cache!==previous)await cache.put(url,res)
+        count(i,sizes[i])
+        return
+      }
+    }
+    const source=url===index?BASE:url
+    let res=await fetch(source,{credentials:'same-origin'})
+    if(!await matches(res,i)){
+      if(!res.ok)throw new Error('Asset missing')
+      res=await fetch(url,{cache:'reload',credentials:'same-origin'})
+      if(!await matches(res,i))throw new Error('Asset revision mismatch')
+    }
+    await cache.put(url,res)
+    count(i,sizes[i])
+  }
+  const outcomes=await Promise.allSettled(urls.map(stage))
+  if(outcomes.some(r=>r.status==='rejected'))throw new Error('Offline assets unavailable')
+}
+async function verify(){
+  const cache=await caches.open(NAME)
+  const keys=new Set((await cache.keys()).map(r=>r.url))
+  return urls.every(url=>keys.has(url))
+}
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  try{
+    await fill()
+    if(!await verify())throw new Error('Incomplete revision')
+  }catch(error){
+    // A failed installation must leave neither a partial shell nor a cache
+    // handle that a replacement worker could mistake for a complete version.
+    await caches.delete(NAME)
+    throw error
+  }
+})()))
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  const keys=await caches.keys()
+  await Promise.all(keys.filter(k=>k.startsWith(PREFIX)&&k!==NAME).map(k=>caches.delete(k)))
+  await self.clients.claim()
+})()))
+self.addEventListener('message',event=>{
+  if(!event.ports[0]||!['status','fill'].includes(event.data?.cmd))return
+  event.waitUntil((async()=>{
+    try{
+      if(event.data.cmd==='fill')await fill()
+      event.ports[0].postMessage({ready:await verify(),version:VERSION})
+    }catch{event.ports[0].postMessage({ready:false})}
+  })())
+})
+self.addEventListener('fetch',event=>{
+  const req=event.request
+  if(req.method!=='GET'||!req.url.startsWith(BASE))return
+  const url=new URL(req.url)
+  url.search=''
+  url.hash=''
+  const key=url.href===BASE?index:url.href
+  if(!known.has(key))return
+  event.respondWith((async()=>{
+    try{
+      const cache=await caches.open(NAME)
+      const saved=await cache.match(key)
+      if(saved)return saved
+    }catch{}
+    // An evicted resource might now be a different release on the server.
+    // Recover only bytes from this specific revision.
+    const res=await fetch(req)
+    if(!res.ok)return res
+    if(!await expected(await res.clone().arrayBuffer(),urls.indexOf(key))){
+      return new Response('Reopen Snipdew to load the current version.',{status:503})
+    }
+    try{
+      const cache=await caches.open(NAME)
+      await cache.put(key,res.clone())
+    }catch{}
+    return res
+  })())
+})

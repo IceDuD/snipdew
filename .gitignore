@@ -1,0 +1,16 @@
+# No screenshots, credentials or training inputs belong in this repo.
+/.local/
+/tmp/
+/dist/
+/node_modules/
+*.user
+*.log
+*.exe
+*.dll
+*.zip
+*.pdb
+.DS_Store
+Thumbs.db
+.env*
+*.tmp
+__pycache__/
