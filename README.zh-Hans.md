@@ -1,4 +1,4 @@
-<p align="center"><a href="./README.md">English</a>  ·  <strong>简体中文</strong>  ·  <a href="./README.zh-Hant.md">繁體中文</a>  ·  <a href="./README.ja.md">日本語</a>  ·  <a href="./README.ko.md">한국어</a>  ·  <a href="./README.es.md">Español</a>  ·  <a href="./README.pt-BR.md">Português</a></p>
+<p align="center"><strong>简体中文</strong>&ensp;<a href="./README.zh-Hant.md">繁體中文</a>&ensp;<a href="./README.ja.md">日本語</a>&ensp;<a href="./README.ko.md">한국어</a> <a href="./README.md">English</a>&ensp;<a href="./README.es.md">Español</a>&ensp;<a href="./README.pt-BR.md">Português</a></p>
 
 <a href="https://icedud.github.io/snipdew/"><img src="./docs/cover-zh.png" width="100%" alt="拾词 Snipdew，把多张背词截图变成一份可复制的英文词单。"></a>
 
@@ -41,6 +41,8 @@
 | [Android](https://support.google.com/chrome/answer/9658361?hl=zh-Hans&co=GENIE.Platform%3DAndroid) | 在 Chrome 菜单选择「安装并创建快捷方式 → 安装」。部分版本显示「添加到主屏幕」。 |
 
 第一次从主屏幕打开时，请保持联网，等设置里显示 **可离线使用**。清除网站数据可能会移除已存词单和离线识别组件。
+
+首次下载识别组件时如果断网，请保持当前页面打开。重新联网后点「继续识别剩余截图」，已经改好的词条会保留。
 
 ## 在电脑上用
 

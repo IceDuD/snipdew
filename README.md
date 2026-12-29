@@ -1,4 +1,4 @@
-<p align="center"><strong>English</strong>  ·  <a href="./README.zh-Hans.md">简体中文</a>  ·  <a href="./README.zh-Hant.md">繁體中文</a>  ·  <a href="./README.ja.md">日本語</a>  ·  <a href="./README.ko.md">한국어</a>  ·  <a href="./README.es.md">Español</a>  ·  <a href="./README.pt-BR.md">Português</a></p>
+<p align="center"><a href="./README.zh-Hans.md">简体中文</a>&ensp;<a href="./README.zh-Hant.md">繁體中文</a>&ensp;<a href="./README.ja.md">日本語</a>&ensp;<a href="./README.ko.md">한국어</a> <strong>English</strong>&ensp;<a href="./README.es.md">Español</a>&ensp;<a href="./README.pt-BR.md">Português</a></p>
 
 <a href="https://icedud.github.io/snipdew/"><img src="./docs/cover.png" width="100%" alt="Snipdew turns several vocabulary screenshots into a copyable list on your device."></a>
 
@@ -41,6 +41,8 @@ Use the bookmark to save today’s list. In **Saved lists**, tap the copy icon b
 | [Android](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid) | In Chrome, choose **Install and create shortcut → Install**. Some versions show **Add to Home screen**. |
 
 Open the Home Screen app once while online. Wait for **Ready offline** in Settings. Clearing site data can remove saved lists and the downloaded reader.
+
+If the first download is interrupted, keep the tab open. Reconnect and choose **Resume remaining images**. Your edits stay in place.
 
 ## On Windows
 

@@ -1,11 +1,10 @@
-import { pixels } from './pixels.js';
-
 // An idle worker can be reused across a batch without keeping its WASM heap
 // resident for the rest of a long editing session.
 const IDLE_MS = 90_000;
 const STALL_MS = 120_000;
 const queue = [];
 let worker, active, idleTimer, stallTimer;
+let decoderRetries = 0;
 
 function stopWorker() {
   clearTimeout(idleTimer);
@@ -48,6 +47,14 @@ function watch(job) {
 
 // Fallback for WebKit builds without worker-side bitmap decoding.
 async function decodeInDocument(job) {
+  // This dependency is normally loaded only inside the worker. Do not
+  // persist a failed module import across retries in the same document.
+  const suffix = decoderRetries ? '?retry=' + decoderRetries : '';
+  const { pixels } = await import('./pixels.js' + suffix).catch(() => {
+    decoderRetries++;
+    throw new DOMException('Image decoder unavailable', 'NetworkError');
+  });
+  if (active !== job) return;
   const img = new Image();
   const url = URL.createObjectURL(job.file);
   job.release = () => {
@@ -87,7 +94,7 @@ function next() {
       watch(job);
       if (data.decode) {
         decodeInDocument(job).catch((error) => {
-          finish(job, null, error?.name === 'IndexSizeError'
+          finish(job, null, error?.name === 'IndexSizeError' || error?.name === 'NetworkError'
             ? error : new DOMException('Unreadable image', 'EncodingError'));
         });
       } else if (data.error) {

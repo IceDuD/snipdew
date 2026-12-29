@@ -2,7 +2,7 @@
 .SYNOPSIS
   Package the static site in a windowed, standalone Windows x64 executable.
 .EXAMPLE
-  .\desktop\build.ps1 -Site . -Out .\dist\Snipdew.exe -Version 1.0.0 -Verify
+  .\desktop\build.ps1 -Site . -Out .\dist\Snipdew.exe -Version 1.0.1 -Verify
 .EXAMPLE
   .\desktop\build.ps1 -Site .\site -Out .\dist\Snipdew.exe -SdkPackage D:\offline\microsoft.web.webview2.1.0.4402.50.nupkg
 #>
@@ -10,7 +10,7 @@
 param(
     [Parameter(Mandatory = $true)][string] $Site,
     [Parameter(Mandatory = $true)][string] $Out,
-    [ValidatePattern('^\d{1,5}\.\d{1,5}\.\d{1,5}$')][string] $Version = '1.0.0',
+    [ValidatePattern('^\d{1,5}\.\d{1,5}\.\d{1,5}$')][string] $Version = '1.0.1',
     [string] $Icon,
     [string] $SdkPackage,
     [switch] $Verify

@@ -125,8 +125,8 @@ main{flex:1;display:flex;flex-direction:column}
 :root[data-mode=dark] #hero em{background-image:linear-gradient(110deg,#72bcff,#94a8ff,#d9a2ff)}
 :is(:lang(zh),:lang(ja),:lang(ko)) #hero{letter-spacing:-.014em;font-size:clamp(39px,3.82vw,54px);font-weight:700}
 .brief{margin:17px 0 0;line-height:1.65;font-size:17px;color:var(--sub);text-wrap:balance;max-width:42em}
-.actions{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:35px}
-.actions .btn{min-height:58px;font-size:17px;gap:9px;padding:15px 29px}
+.actions{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:35px;max-width:100%}
+.actions .btn{min-height:58px;font-size:17px;gap:9px;padding:15px 29px;flex-shrink:1}
 #choose{min-width:180px;padding-inline:35px}
 #choose .icon{height:24px;width:24px;stroke-width:2.1}
 #paste{min-width:137px}
@@ -138,7 +138,7 @@ main{flex:1;display:flex;flex-direction:column}
 #demo:hover .icon{transform:translateX(3px)}
 #resume{margin-top:14px;display:flex;gap:4px;align-items:center}
 footer{display:flex;align-items:center;justify-content:center;padding:12px 12px 24px}
-#privacy{font-size:13px;color:var(--hint);min-height:40px;font-weight:540;gap:6px}
+#privacy{font-size:13px;color:var(--hint);min-height:40px;font-weight:540;gap:6px;max-width:100%;white-space:normal}
 #privacy .icon{width:16px;height:16px}
 #privacy:hover{color:var(--ink)}
 #drop{display:grid;place-items:center;position:fixed;inset:0;background:var(--glass);z-index:50;pointer-events:none;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
@@ -354,6 +354,7 @@ textarea.field{min-height:9em;max-height:49vh;white-space:pre-wrap}
 }
 @media(max-width:860px){
   .aura{inset:0 -18%}
+  #paste kbd{display:none}
   #editor{margin-top:3px}
   .btn{padding-inline:22px}
   #home{padding-bottom:38px}
@@ -445,6 +446,12 @@ textarea.field{min-height:9em;max-height:49vh;white-space:pre-wrap}
   .dock-inner .btn{font-size:14px;gap:5px;padding:10px}
   .sheet-content{padding-inline:16px}
 }
+@media(max-height:430px) and (max-width:534px){
+  #stage{height:clamp(64px,calc(100dvh - 282px),119px);margin-bottom:6px}
+  .top{padding-block:5px}
+  .actions{margin-top:12px}
+  .brief{margin-top:6px}
+}
 @media(max-height:480px) and (min-width:535px){
   #home{padding:8px 17px}
   .intro{display:grid;grid-template-columns:162px minmax(0,1fr);width:max-content;max-width:100%;column-gap:16px;justify-items:center}
@@ -464,14 +471,21 @@ textarea.field{min-height:9em;max-height:49vh;white-space:pre-wrap}
   .sheet-actions{padding-block:7px}
   .sheet-content{padding-block:5px}
 }
+@media(max-height:260px){
+  .sheet-body{display:block;overflow:auto;overscroll-behavior:contain;scroll-padding:10px}
+  .sheet-content{overflow:visible}
+  .dock{position:relative}
+}
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 :root[data-motion=off] *, :root[data-motion=off] *:before,:root[data-motion=off] *:after{animation:none!important;transition:none!important}
-@media(forced-colors:active){#hero em{color:CanvasText}.btn{border:1px solid ButtonText}.switch{appearance:auto}}
-
-
-
+@media(forced-colors:active){
+  #hero em{color:CanvasText}
+  .btn{border:1px solid ButtonText}
+  .switch{appearance:auto}
+  .switch:before{display:none}
+}
 
 /* Break long headlines between phrases. Shorten the footer controls only on compact views. */
 :root:lang(ko) .brief{word-break:keep-all}

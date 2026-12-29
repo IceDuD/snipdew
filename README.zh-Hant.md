@@ -1,4 +1,4 @@
-<p align="center"><a href="./README.md">English</a>  ·  <a href="./README.zh-Hans.md">简体中文</a>  ·  <strong>繁體中文</strong>  ·  <a href="./README.ja.md">日本語</a>  ·  <a href="./README.ko.md">한국어</a>  ·  <a href="./README.es.md">Español</a>  ·  <a href="./README.pt-BR.md">Português</a></p>
+<p align="center"><a href="./README.zh-Hans.md">简体中文</a>&ensp;<strong>繁體中文</strong>&ensp;<a href="./README.ja.md">日本語</a>&ensp;<a href="./README.ko.md">한국어</a> <a href="./README.md">English</a>&ensp;<a href="./README.es.md">Español</a>&ensp;<a href="./README.pt-BR.md">Português</a></p>
 
 <a href="https://icedud.github.io/snipdew/"><img src="./docs/cover-zh-Hant.webp" width="100%" alt="拾詞 Snipdew 將多張截圖整理成一份英文單字表"></a>
 
@@ -36,5 +36,7 @@
 - **[Android](https://support.google.com/chrome/answer/9658361?hl=zh-Hant&co=GENIE.Platform%3DAndroid)** — 在 Chrome 選單中選「安裝並建立捷徑」→「安裝」。部分版本會顯示「加到主畫面」。
 
 第一次從主畫面開啟時請保持連線，直到「設定」顯示「可離線使用」。若清除網站資料，需重新連線下載辨識元件。
+
+首次下載辨識元件時若斷線，請先別關閉頁面。重新連線後點「繼續辨識剩餘截圖」，已修改的單字會保留。
 
 英文辨識在裝置上執行，不會上傳圖片。儲存的單字表只保留文字，且不會自動同步到其他裝置。

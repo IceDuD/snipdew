@@ -1,6 +1,6 @@
 {
   "name": "snipdew",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Local English vocabulary screenshot reader for web and Windows.",
   "type": "module",
   "private": true,

@@ -50,6 +50,7 @@ const table = {
   review:'对照原图|對照原圖|Check original|画像と照合|원본과 비교|Ver original|Ver original',
   entry:'第 {n} 条|第 {n} 筆|Entry {n}|{n} 行目|{n}번째 항목|Entrada {n}|Item {n}',
   low:'识别结果可能有误，请对照原图。|辨識結果可能有誤，請核對原圖。|This entry may need a correction. Check the image.|認識が不確かです。元の画像を確認してください。|인식이 부정확할 수 있어요. 원본을 확인하세요.|Comprueba esta entrada en la imagen original.|Confira este item na imagem original.',
+  smallText:'字太小，可能认错或漏行。请核对原图，尽量用没压缩过的截图。|字太小，可能辨識錯誤或漏行。請核對原圖，盡量使用未壓縮的截圖。|Small text can cause errors or missing lines. Check the original and try an uncompressed screenshot.|文字が小さいと誤読や行の抜けが生じます。元の画像と照らし合わせ、圧縮前の画像をお試しください。|글자가 작으면 잘못 읽거나 줄을 놓칠 수 있어요. 원본과 비교하고 압축하지 않은 화면 캡처를 사용해 보세요.|El texto pequeño puede provocar errores o saltos de línea. Comprueba el original y prueba con una captura sin comprimir.|Letras pequenas podem causar erros ou omissões. Confira o original e tente uma captura sem compressão.',
   edit:'编辑词条|編輯單字|Edit entry|項目を編集|항목 편집|Editar entrada|Editar item',
   wordPlaceholder:'单词或短语|單字或片語|Word or phrase|単語やフレーズ|단어 또는 표현|Palabra o frase|Palavra ou expressão',
   addWord:'添加词条|新增單字|Add entry|単語を追加|항목 추가|Añadir entrada|Adicionar item',

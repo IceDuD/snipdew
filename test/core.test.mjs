@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { accepted, changeOrder, clean, collect, defaultPrefs, displayText, format, listLines, orderedRows, plainPages, preferences, regroup, renderTitle, replaceOrder, sortPages, validPages } from '../app/core.js'
 import { names, resolveLanguage, rows, translator } from '../app/locale.js'
 import { dragBox, sourceBox } from '../app/region.js'
-import { setGroup, dropGroup, editGroup } from '../app/core.js'
+import { setGroup, dropGroup, editGroup, resumablePages } from '../app/core.js'
 
 const makePages=(...groups)=>{
   let id=0
@@ -12,6 +12,17 @@ const makePages=(...groups)=>{
 }
 const cn=translator('zh-Hans')
 const p=defaultPrefs
+test('resuming a batch preserves corrected rows and skips unsupported images',()=>{
+  const job={file:{},status:'error',rows:[]}
+  const inputs=[
+    {...job,error:'stopped'}, {...job,error:'badImage'},
+    {...job,error:'badNetwork',rows:[{text:'corrected'}]},
+    {...job,error:'badNetwork'}, {...job,error:'timeout'},
+    {...job,error:'failed'}, {...job,error:'unsupported'},
+    {...job,error:'badNetwork',file:null}, {...job,status:'ready'}
+  ]
+  assert.deepEqual(resumablePages(inputs),[inputs[0],inputs[3],inputs[4],inputs[5]])
+})
 test('install identity and URL stay inside this project on a shared Pages origin',async()=>{
   const url=new URL('https://icedud.github.io/snipdew/')
   const file=new URL('../manifest.webmanifest',import.meta.url)

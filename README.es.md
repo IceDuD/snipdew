@@ -1,4 +1,4 @@
-<p align="center"><a href="./README.md">English</a>  ·  <a href="./README.zh-Hans.md">简体中文</a>  ·  <a href="./README.zh-Hant.md">繁體中文</a>  ·  <a href="./README.ja.md">日本語</a>  ·  <a href="./README.ko.md">한국어</a>  ·  <strong>Español</strong>  ·  <a href="./README.pt-BR.md">Português</a></p>
+<p align="center"><a href="./README.zh-Hans.md">简体中文</a>&ensp;<a href="./README.zh-Hant.md">繁體中文</a>&ensp;<a href="./README.ja.md">日本語</a>&ensp;<a href="./README.ko.md">한국어</a> <a href="./README.md">English</a>&ensp;<strong>Español</strong>&ensp;<a href="./README.pt-BR.md">Português</a></p>
 
 <a href="https://icedud.github.io/snipdew/"><img src="./docs/cover-es.webp" width="100%" alt="Snipdew convierte varias capturas en una sola lista de palabras en inglés"></a>
 
@@ -36,5 +36,7 @@ Pulsa **Probar un ejemplo**. Las dos capturas contienen seis entradas cada una. 
 - **[Android](https://support.google.com/chrome/answer/9658361?hl=es&co=GENIE.Platform%3DAndroid)** — En el menú de Chrome, elige **Instalar y crear acceso directo → Instalar**. Algunas versiones muestran **Añadir a la pantalla de inicio**.
 
 La primera vez que abras la app desde la pantalla de inicio, mantén la conexión hasta ver **Disponible sin conexión** en **Ajustes**. Si borras los datos del sitio, tendrás que volver a descargar los archivos.
+
+Si se interrumpe la descarga inicial, deja la página abierta. Vuelve a conectarte y pulsa **Continuar con las demás imágenes**. Se conservarán tus correcciones.
 
 El reconocimiento de inglés se ejecuta en tu dispositivo. Las imágenes no se suben a ningún servidor. Las listas guardadas solo contienen texto y no se sincronizan entre dispositivos.

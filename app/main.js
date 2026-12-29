@@ -1,4 +1,4 @@
-import { accepted, changeOrder, clean, collect, displayText, dropGroup, editGroup, format, labelForError, listLines, orderedRows, plainPages, preferences, regroup, renderTitle, replaceOrder, setGroup, sortPages, validPages } from './core.js'
+import { accepted, changeOrder, clean, collect, displayText, dropGroup, editGroup, format, labelForError, listLines, orderedRows, plainPages, preferences, regroup, renderTitle, replaceOrder, resumablePages, setGroup, sortPages, validPages } from './core.js'
 import { resolveLanguage, translator } from './locale.js'
 import { icon } from './icons.js'
 import { createSpot } from './spot.js'
@@ -32,7 +32,7 @@ let locale,t,serial=0,pages=[],order=[],current=null,stopAll=false,working=false
 let demoBusy=false,installed=null,dragPage=null
 let draftOwned=false,draftWarned=false
 let lastCopy=''
-let toastTimer,toastUndo=null,copiedTimer,undoDispose
+let toastTimer,toastUndo=null,copiedTimer,undoDispose,translateToast,toastFrame=0
 const id=()=>String(++serial)
 const newRow=(text,data={})=>({id:id(),text,confidence:1,checked:false,...data})
 const newPage=(file,rows=[])=>({id:id(),file,rows,status:file?'queued':'ready',thumbnail:'',error:null})
@@ -50,15 +50,17 @@ const flaggedItems=()=>visible().entries.filter(e=>flagged(e.row))
 const hasIssue=()=>pages.filter(p=>p.status==='error'||p.status==='empty')
 const gaps=()=>pages.reduce((sum,p)=>sum+(p.gaps||0),0)
 const incomplete=()=>hasIssue().length>0||gaps()>0
-const stoppedPages=()=>pages.filter(p=>p.status==='error'&&p.error==='stopped'&&!p.rows.length)
 const isExample=()=>pages.length>0&&pages.every(p=>p.sample)
 const say=text=>{$('#live').textContent=text}
 const sheetOpen=()=>$('#sheet').open
 
 function deactivateToast() {
   clearTimeout(toastTimer)
+  window.removeEventListener('scroll',placeNotice)
+  cancelAnimationFrame(toastFrame)
+  toastFrame=0
   undoDispose?.()
-  undoDispose=toastUndo=null
+  undoDispose=toastUndo=translateToast=null
   $('#toast').hidden=true
 }
 function undo(){
@@ -69,19 +71,29 @@ function undo(){
   fn()
   render()
 }
-function notify(message,revert,release) {
+function notify(key,{n,revert,release}={}) {
   deactivateToast()
   const host=$('#toast')
-  host.textContent=message
+  const message=document.createTextNode('')
+  host.replaceChildren(message)
   if(revert){
     toastUndo=revert
     undoDispose=release
     const b=document.createElement('button')
-    b.textContent=t('undo')
     b.onclick=undo
     host.append(b)
   }
+  // Switching the interface language should preserve the original undo
+  // action and its expiry, including while the settings dialog is open.
+  translateToast=()=>{
+    message.data=t(key,{n})
+    if(revert)host.lastElementChild.textContent=t('undo')
+  }
+  translateToast()
+  host.style.removeProperty('bottom')
   host.hidden=false
+  window.addEventListener('scroll',placeNotice,{passive:true})
+  requestAnimationFrame(ensureFocusVisible)
   toastTimer=setTimeout(deactivateToast,revert?8000:3100)
 }
 function release(page) {
@@ -98,14 +110,14 @@ async function withLibrary(action){
   try{
     if(navigator.locks?.request)return await navigator.locks.request('snipdew.lists.1',action)
     return await action()
-  }catch{notify(t('saveFail'));return false}
+  }catch{notify('saveFail');return false}
 }
 function save(quiet=false,rows=snapshot(),confirmed=false){
   if(!rows.length)return false
   if(!quiet&&!confirmed&&incomplete())return sheets.partial('save',()=>save(false,rows,true))
   return withLibrary(async()=>{
     const ok=await library.save(rows,{guard:()=>!quiet||(prefs.keep&&read(slot.prefs)?.keep===true)})
-    if(!quiet)notify(t(ok?'saved':'saveFail'))
+    if(!quiet)notify(ok?'saved':'saveFail')
     $('#save').classList.toggle('saved',ok&&isSaved())
     return ok
   })
@@ -113,10 +125,10 @@ function save(quiet=false,rows=snapshot(),confirmed=false){
 function removeSaved(removed){
   return withLibrary(async()=>{
     if(!await library.remove(removed))return
-    notify(t('deleted'),()=>withLibrary(async()=>{
+    notify('deleted',{revert:()=>withLibrary(async()=>{
       await library.save(removed.rows,{time:removed.time})
       $('#save').classList.toggle('saved',isSaved())
-    }))
+    })})
     $('#save').classList.toggle('saved',isSaved())
   })
 }
@@ -124,14 +136,14 @@ function discardDraft(){
   const prior=read(slot.draft,true)
   const missing=read(slot.gaps,true)
   if(!validPages(prior))return
-  if(!store(slot.draft,null,true)){notify(t('saveFail'));return}
+  if(!store(slot.draft,null,true)){notify('saveFail');return}
   store(slot.gaps,null,true)
   draftOwned=false
   render()
-  notify(t('deleted'),()=>{
-    if(!store(slot.draft,prior,true))notify(t('draftFail'))
+  notify('deleted',{revert:()=>{
+    if(!store(slot.draft,prior,true))notify('draftFail')
     else store(slot.gaps,missing,true)
-  })
+  }})
 }
 function clearOwnDraft(){
   clearTimeout(draftTimer)
@@ -152,7 +164,7 @@ function saveDraft() {
       draftWarned=false
     }else if(!draftWarned){
       draftWarned=true
-      notify(t('draftFail'))
+      notify('draftFail')
     }
   }else if(!working)clearOwnDraft()
 }
@@ -203,7 +215,7 @@ function loadGroups(groups,append=false,checked=false){
   const texts=groups.map(g=>newPage(null,g.map(x=>newRow(x))))
   pages=append?[...pages,...texts]:texts
   if(!append)order=[]
-  if(previous.length&&!append)notify(t('replace'),()=>{pages=previous;order=prior},()=>previous.forEach(release))
+  if(previous.length&&!append)notify('replace',{revert:()=>{pages=previous;order=prior},release:()=>previous.forEach(release)})
   else deactivateToast()
   render()
   if(!append)window.scrollTo(0,0)
@@ -216,7 +228,7 @@ function reset(){
   clearOwnDraft()
   render()
   window.scrollTo(0,0)
-  notify(t('cleared'),()=>{pages=previous;order=prior},()=>previous.forEach(release))
+  notify('cleared',{revert:()=>{pages=previous;order=prior},release:()=>previous.forEach(release)})
 }
 function theme(){
   const mode=prefs.theme==='auto'?(dark.matches?'dark':'light'):prefs.theme
@@ -227,6 +239,7 @@ function localize(){
   locale=resolveLanguage(prefs.language,navigator.languages?.length?navigator.languages:[navigator.language])
   t=translator(locale)
   document.documentElement.lang=locale
+  translateToast?.()
   document.documentElement.dataset.motion=prefs.motion?'on':'off'
   document.title=t('pageTitle')+(locale.startsWith('zh')?' · Snipdew':'')
   theme()
@@ -259,7 +272,7 @@ function localize(){
 function update(changes) {
   const latest=read(slot.prefs)
   Object.assign(prefs,preferences({...prefs,...latest,...changes}))
-  if(!store(slot.prefs,prefs))notify(t('saveFail'))
+  if(!store(slot.prefs,prefs))notify('saveFail')
   localize()
   render()
 }
@@ -343,27 +356,30 @@ function summary(result=visible()) {
   $('#save').disabled=working||!n
   $('#job').hidden=!working
   $('#format').disabled=working||!n
-  $('#editor-notice').hidden=true
+  const notice=$('#editor-notice')
+  notice.hidden=true
+  notice.replaceChildren()
   const issues=hasIssue()
   if(issues.length&&!working) {
-    const page=issues[0],box=$('#editor-notice')
+    const page=issues[0]
     const message=issues.length>1||n?t('missing',{n:issues.length}):t(page.error||'empty')
     const b=button('page','warn','',message)
     b.append(message)
     b.insertAdjacentHTML('beforeend',icon('right',18))
     b.dataset.page=page.id
-    box.replaceChildren(b)
-    if(!page.error&&!n)box.append(Object.assign(document.createElement('p'),{textContent:t('noWords')}))
-    if(stoppedPages().length){
-      box.append(metaButton('resumeScan',t('resumeScan'),'retry','restart'))
+    notice.append(b)
+    if(!isDesktop&&(n||issues.length>1)&&issues.some(p=>p.error==='badNetwork')){
+      notice.append(Object.assign(document.createElement('p'),{textContent:t('badNetwork')}))
+    }else if(!page.error&&!n)notice.append(Object.assign(document.createElement('p'),{textContent:t('noWords')}))
+    if(resumablePages(pages).length){
+      notice.append(metaButton('resumeScan',t('resumeScan'),'retry','restart'))
     }
-    box.hidden=false
+    notice.hidden=false
   }else if(gaps()&&!working){
-    const box=$('#editor-notice')
     const b=button('dismissGap','close','',t('close'))
     b.prepend(t('missingDraft',{n:gaps()}))
-    box.replaceChildren(b)
-    box.hidden=false
+    notice.append(b)
+    notice.hidden=false
   }
 }
 function newWord(entry) {
@@ -454,7 +470,18 @@ function setResult(page,data) {
     page.thumbnail=URL.createObjectURL(data.thumbnail)
   }
 }
-let engine=null
+let engine=null,engineRetries=0
+async function openReader(){
+  // WebKit can retain a rejected module in a document's module map.
+  // Use a fresh URL only after failure. The service worker still resolves
+  // the retry against the same revision and verifies its contents.
+  const suffix=engineRetries?'?retry='+engineRetries:''
+  try{return await import('../ocr/index.js'+suffix)}
+  catch{
+    engineRetries++
+    throw new DOMException('Reader could not load','NetworkError')
+  }
+}
 async function readImage(page,opts) {
   const job={page,controller:new AbortController()}
   current=job
@@ -467,7 +494,7 @@ async function readImage(page,opts) {
   })
   if(job.controller.signal.aborted)throw new DOMException('','AbortError')
   if(floor)summary()
-  engine??=await import('../ocr/index.js')
+  engine??=await openReader()
   return engine.recognize(page.file,{
     thumbnail:!page.thumbnail,
     signal:job.controller.signal,
@@ -498,6 +525,14 @@ async function queue() {
       if(pages.includes(page)){
         page.error=labelForError(e)
         page.status='error'
+        // A missing reader or broken model affects the whole queue. Stop
+        // here instead of downloading it once per remaining screenshot.
+        if(!stopAll&&(e?.name==='NetworkError'||e?.name==='DataError')){
+          for(const rest of pages)if(rest.status==='queued'){
+            rest.error=page.error
+            rest.status='error'
+          }
+        }
       }
     }finally{current=null}
   }
@@ -522,12 +557,12 @@ function cancel(silent=false) {
 }
 function importImages(files,{sample=false,checked=false,typed=[]}={}) {
   const all=[...files],valid=all.filter(accepted)
-  if(!valid.length){notify(t('badImage'));return}
+  if(!valid.length){notify('badImage');return}
   const area=$('#sheet [data-text-entry]')
   if(area)typed=listLines(area.value,prefs)
   if(!sample&&!checked&&offerDraft(()=>importImages(all,{checked:true,typed})))return
   deactivateToast()
-  if(all.length!==valid.length)notify(t('skipped',{n:all.length-valid.length}))
+  if(all.length!==valid.length)notify('skipped',{n:all.length-valid.length})
   if(sheetOpen())sheets.close()
   const atTop=!pages.length
   if(typed.length)pages.push(newPage(null,typed.map(w=>newRow(w))))
@@ -555,7 +590,7 @@ function reorder(mode) {
   pages=sortPages(pages,mode)
   order=regroup(pages,order)
   render()
-  notify(t('sorted'),()=>{pages=previous;order=prior})
+  notify('sorted',{revert:()=>{pages=previous;order=prior}})
 }
 function removePage(page) {
   if(working)return
@@ -564,7 +599,7 @@ function removePage(page) {
   pages.splice(i,1)
   if(!pages.length)clearOwnDraft()
   render()
-  notify(t('removed'),()=>pages.splice(i,0,page),()=>release(page))
+  notify('removed',{revert:()=>pages.splice(i,0,page),release:()=>release(page)})
 }
 async function reread(page,region,row) {
   if(!page?.file||working||!pages.includes(page))return
@@ -596,12 +631,12 @@ async function reread(page,region,row) {
   working=false
   render()
   if(pages.includes(page)){
-    if(failure)notify(t(failure))
+    if(failure)notify(failure)
     else{
-      notify(t('rereadSuccess'),()=>{
+      notify('rereadSuccess',{revert:()=>{
         Object.assign(page,previous);order=prior
         for(const {other,text,checked} of linked)Object.assign(other,{text,checked})
-      })
+      }})
       spot.play('done')
     }
   }
@@ -612,7 +647,7 @@ function removeRow(row,members=membersOf(row),before){
   if(before)for(const {member,text,checked} of before)Object.assign(member,{text,checked})
   const restore=dropGroup(pages,members)
   render()
-  notify(t('removed'),()=>restore(pages))
+  notify('removed',{revert:()=>restore(pages)})
 }
 function adjustRow(row,delta) {
   const result=visible(),rows=result.entries,index=rows.findIndex(e=>e.row===row)
@@ -646,10 +681,10 @@ function insertLines(row,words,replace) {
   if(order.includes(row.id))order=replaceOrder(order,[row],replace?next:[row,...next])
   render()
   focusRow(next.at(-1)?.id)
-  notify(t('inserted',{n:next.length}),()=>{
+  notify('inserted',{n:next.length,revert:()=>{
     page.rows=original;order=prior
     for(const {member,text,checked} of before)Object.assign(member,{text,checked})
-  })
+  }})
 }
 function focusRow(key){
   const input=$('#rows [data-row="'+key+'"] input')
@@ -659,10 +694,31 @@ function focusRow(key){
     ensureFocusVisible()
   }
 }
+// At high zoom the dock scrolls with the page. Keep Undo clear of it
+// without changing the user's scroll position or moving a pressed control.
+function placeNotice(){
+  if(!toastFrame)toastFrame=requestAnimationFrame(()=>{
+    toastFrame=0
+    noticeTop()
+  })
+}
+function noticeTop(){
+  const toast=$('#toast')
+  if(toast.hidden)return Infinity
+  if(toast.matches(':active'))return toast.getBoundingClientRect().top
+  const anchor=$('#editor').hidden?$('#privacy'):$('.dock-inner')
+  const bounds=anchor.getBoundingClientRect()
+  const edge=bounds.height&&bounds.top>0?Math.min(innerHeight,bounds.top):innerHeight
+  const highest=Math.max(4,innerHeight-toast.offsetHeight-4)
+  const offset=Math.min(highest,Math.max(12,Math.ceil(innerHeight-edge+10)))
+  toast.style.bottom=offset+'px'
+  return innerHeight-offset-toast.offsetHeight
+}
 // On phones the software keyboard can cover the layout viewport while
-// only the visual viewport changes. Keep the focused line above both.
+// only the visual viewport changes. Keep focus above it and the dock.
 function ensureFocusVisible(){
   const input=document.activeElement
+  if(!input||input.closest('#toast'))return
   const v=window.visualViewport
   const top=v?.offsetTop||0
   const bottom=top+(v?.height||innerHeight)
@@ -671,19 +727,25 @@ function ensureFocusVisible(){
     $('#sheet').style.setProperty('--keyboard',gap+'px')
     if(input.matches('#sheet input:not([type=checkbox]),#sheet textarea')){
       const area=$('#sheet .sheet-content')
-      const rect=area?.getBoundingClientRect()
+      const scroller=area&&getComputedStyle(area).overflowY==='visible'?$('#sheet .sheet-body'):area
+      const rect=scroller?.getBoundingClientRect()
       const line=input.getBoundingClientRect()
-      if(rect&&line.bottom>rect.bottom-5&&line.height<rect.height)
-        area.scrollTop+=line.bottom-rect.bottom+8
-      else if(rect&&line.top<rect.top)area.scrollTop-=rect.top-line.top+6
+      if(rect&&line.height>=rect.height&&line.top>rect.top+6)
+        scroller.scrollTop+=line.top-rect.top-6
+      else if(rect&&line.bottom>rect.bottom-5&&line.height<rect.height)
+        scroller.scrollTop+=line.bottom-rect.bottom+8
+      else if(rect&&line.top<rect.top)scroller.scrollTop-=rect.top-line.top+6
     }
     return
   }
-  if(!input.matches('#rows input'))return
-  const edge=Math.min(bottom,$('.dock-inner').getBoundingClientRect().top)
+  const limit=noticeTop()
+  if(!input.matches('#rows input, #editor button:focus-visible')||input.closest('.dock'))return
   const rect=input.getBoundingClientRect()
-  if(rect.bottom>edge-13)window.scrollBy(0,Math.ceil(rect.bottom-edge+17))
-  else if(rect.top<top+10)window.scrollBy(0,Math.floor(rect.top-top-14))
+  const room=limit-top>rect.height+8?limit:Infinity
+  const edge=Math.min(bottom,$('.dock-inner').getBoundingClientRect().top,room)
+  const margin=Math.max(0,Math.min(15,(edge-top-rect.height)/2))
+  if(rect.bottom>edge-margin)window.scrollBy(0,Math.ceil(rect.bottom-edge+margin))
+  else if(rect.top<top+margin)window.scrollBy(0,Math.floor(rect.top-top-margin))
 }
 function editRow(row,text,checked=true,members=membersOf(row)){
   const cleaned=clean(text)
@@ -745,7 +807,7 @@ async function writeText(text){
 async function copySaved(entries){
   const text=pretty(prefs,entries)
   if(!text||!await writeText(text))return
-  notify(t('copied',{n:entries.length}))
+  notify('copied',{n:entries.length})
   spot.play('copy')
 }
 async function copyList(partial=false) {
@@ -804,7 +866,7 @@ async function demo(){
       return new File([await res.blob()],name+'.png',{type:'image/png'})
     }))
     if(!pages.length)importImages(images,{sample:true})
-  }catch{notify(t('badNetwork'))}
+  }catch{notify('badNetwork')}
   finally{
     demoBusy=false
     $('#demo').disabled=false
@@ -813,7 +875,7 @@ async function demo(){
 }
 
 const sheets=createSheets({
-  t:(...args)=>t(...args),prefs,update,icon,pretty,notify,saved,removeSaved,loadGroups,sourceFor,membersOf,copySaved,
+  t:(...args)=>t(...args),prefs,update,icon,pretty,saved,removeSaved,loadGroups,sourceFor,membersOf,copySaved,
   data:()=>({pages,working,locale,items:visible().entries,flagged:flaggedItems(),offline:offline.state,canInstall:!!installed,isDesktop,sample:isExample(),standalone:standAlone.matches||!!navigator.standalone}),
   install:async()=>{if(installed){const request=installed;installed=null;await request.prompt()}},
   save,download,reset,cancel,removePage,movePage,reorder,reread,editRow,adjustRow,removeRow,addTexts,copyList,render,retryCache:offline.retry,isCurrent:library.current,
@@ -831,9 +893,9 @@ const actions={
   dismissGap:()=>{for(const page of pages)delete page.gaps;render()},
   resumeScan:()=>{
     if(working)return
-    const stopped=stoppedPages()
-    for(const page of stopped){page.status='queued';page.error=null}
-    if(stopped.length)queue()
+    const pending=resumablePages(pages)
+    for(const page of pending){page.status='queued';page.error=null}
+    if(pending.length)queue()
   },
   page:b=>sheets.page(byPage(b.dataset.page)),
   entry:b=>sheets.entry(byRow(b.closest('[data-row]').dataset.row))
@@ -959,7 +1021,7 @@ $('#strip').addEventListener('drop',e=>{
     const prior=order
     order=regroup(pages,order)
     render()
-    notify(t('sorted'),()=>{changeOrder(pages,to,from);order=prior})
+    notify('sorted',{revert:()=>{changeOrder(pages,to,from);order=prior}})
   }
 })
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installed=e})

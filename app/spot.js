@@ -5,6 +5,9 @@
  */
 const clamp = (n, a, b) => Math.max(a, Math.min(b,n))
 const gravity = 1470
+// Limit an airborne push to the vertical distance still available. This
+// leaves room for the independently sprung cap even during rapid taps.
+const rise = 42
 const spring = (x=0) => ({x,v:0})
 function follow(s, target, k, drag, dt) {
   s.v += ((target-s.x)*k - drag*s.v)*dt
@@ -41,9 +44,10 @@ export function createSpot(button) {
 
   function simulate(dt,t) {
     if(ready>0 && t>ready) {
-      vy=-jump; ready=-1; floor=false
+      const speed=Math.min(jump,Math.sqrt(2*gravity*Math.max(0,rise+y)))
+      vy=-speed; ready=-1; floor=false
       lean.v+=tilt
-      hat.v-=jump*.24
+      hat.v-=speed*.24
     }
     if (!floor) {
       vy+=gravity*dt

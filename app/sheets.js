@@ -4,13 +4,13 @@ import { selector,showExcerpt } from './region.js'
 
 const esc=value=>String(value??'').replace(/[&"'<>]/g,c=>({'&':'&amp;','"':'&quot;',"'":'&#39;','<':'&lt;','>':'&gt;'}[c]))
 const repo='https://github.com/IceDuD/snipdew'
-const version='1.0.0'
+const version='1.0.1'
 export function createSheets(api) {
   const {t,prefs,icon,data}=api
   const dialog=document.getElementById('sheet')
   const body=dialog.querySelector('.sheet-body')
   const $=selector=>body.querySelector(selector)
-  let actions={},cleanup=null,stage=0
+  let actions={},cleanup=null,stage=0,returnPage=null
   const item=(id,glyph,text=t(id),extra='')=>'<button type="button" class="sitem '+extra+'" data-do="'+id+'">'+icon(glyph,20)+'<span>'+esc(text)+'</span>'+icon('right',16)+'</button>'
   const btn=(id,label=t(id),type='primary',glyph=null,attrs='')=>'<button type="button" class="btn '+type+'" data-do="'+id+'" '+attrs+'>'+(glyph?icon(glyph,20):'')+esc(label)+'</button>'
   const round=(id,glyph,label=t(id),extra='')=>'<button type="button" class="round'+(extra?' '+extra:'')+'" data-do="'+id+'" title="'+esc(label)+'" aria-label="'+esc(label)+'">'+icon(glyph,20)+'</button>'
@@ -25,12 +25,22 @@ export function createSheets(api) {
   function close() {
     release()
     if(dialog.open)dialog.close()
+    // Reordering an image rebuilds the strip. Restore keyboard focus to the
+    // same page even if its original button was removed during the dialog.
+    if(returnPage){
+      const thumb=document.querySelector('#strip [data-page="'+returnPage+'"]')
+      if(thumb&&document.activeElement!==thumb)thumb.focus()
+      returnPage=null
+    }
     dialog.style.removeProperty('--keyboard')
     body.replaceChildren()
     actions={}
   }
   function show(title,content,buttons,callbacks={},options={}){
     const wasOpen=dialog.open
+    if(!wasOpen&&document.activeElement?.matches('#strip button:focus-visible')){
+      returnPage=document.activeElement.dataset.page
+    }
     release()
     actions={close,cancel:close,...callbacks}
     dialog.classList.toggle('wide',!!options.wide)
@@ -40,6 +50,7 @@ export function createSheets(api) {
     if(!wasOpen)dialog.showModal()
     for(const pre of body.querySelectorAll('pre'))pre.tabIndex=0
     $('#sheet-name').focus({preventScroll:true})
+    body.scrollTop=0
     $('.sheet-content').scrollTop=0
     $('.sheet-content').oninput=null
   }
@@ -325,7 +336,8 @@ export function createSheets(api) {
       $('[data-do=up]').disabled=destination<=0
       $('[data-do=down]').disabled=destination>=items.length-1
     }
-    show(title,header+(marked?note('low',''):'')+(members.length>1?'<p class="note">'+esc(t('linked',{n:members.length}))+'</p>':'')+
+    const caution=row.box?.height<=10?'smallText':'low'
+    show(title,header+(marked?note(caution,''):'')+(members.length>1?'<p class="note">'+esc(t('linked',{n:members.length}))+'</p>':'')+
       '<input class="field" type="text" id="word-input" aria-label="'+esc(t('edit'))+'" value="'+esc(row.text)+'" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">'+
       actions,btn('cancel',t('cancel'),'secondary')+btn('confirm',t('confirm'),'primary','check'),{
         back,source:expand,up:()=>adjust(-1),down:()=>adjust(1),

@@ -1,4 +1,4 @@
-<p align="center"><a href="./README.md">English</a>  ·  <a href="./README.zh-Hans.md">简体中文</a>  ·  <a href="./README.zh-Hant.md">繁體中文</a>  ·  <strong>日本語</strong>  ·  <a href="./README.ko.md">한국어</a>  ·  <a href="./README.es.md">Español</a>  ·  <a href="./README.pt-BR.md">Português</a></p>
+<p align="center"><a href="./README.zh-Hans.md">简体中文</a>&ensp;<a href="./README.zh-Hant.md">繁體中文</a>&ensp;<strong>日本語</strong>&ensp;<a href="./README.ko.md">한국어</a> <a href="./README.md">English</a>&ensp;<a href="./README.es.md">Español</a>&ensp;<a href="./README.pt-BR.md">Português</a></p>
 
 <a href="https://icedud.github.io/snipdew/"><img src="./docs/cover-ja.webp" width="100%" alt="Snipdew で複数のスクリーンショットを英単語リストに"></a>
 
@@ -36,5 +36,7 @@
 - **[Android](https://support.google.com/chrome/answer/9658361?hl=ja&co=GENIE.Platform%3DAndroid)** — Chrome のメニューで「インストールしてショートカットを作成」→「インストール」を選びます。「ホーム画面に追加」と表示される場合もあります。
 
 初めてホーム画面から開くときは、設定に「オフラインで利用可能」と表示されるまでインターネットにつないでください。サイトデータを消去した場合は再度ダウンロードが必要です。
+
+初回のダウンロードが中断したら、ページを開いたまま再接続し、「残りの画像を読み取る」を選んでください。修正済みの項目はそのまま残ります。
 
 英語の文字認識は端末内で行い、画像はアップロードしません。保存されるのはリストのテキストだけです。別の端末には自動で同期されません。

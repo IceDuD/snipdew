@@ -1,4 +1,4 @@
-<p align="center"><a href="./README.md">English</a>  ·  <a href="./README.zh-Hans.md">简体中文</a>  ·  <a href="./README.zh-Hant.md">繁體中文</a>  ·  <a href="./README.ja.md">日本語</a>  ·  <strong>한국어</strong>  ·  <a href="./README.es.md">Español</a>  ·  <a href="./README.pt-BR.md">Português</a></p>
+<p align="center"><a href="./README.zh-Hans.md">简体中文</a>&ensp;<a href="./README.zh-Hant.md">繁體中文</a>&ensp;<a href="./README.ja.md">日本語</a>&ensp;<strong>한국어</strong> <a href="./README.md">English</a>&ensp;<a href="./README.es.md">Español</a>&ensp;<a href="./README.pt-BR.md">Português</a></p>
 
 <a href="https://icedud.github.io/snipdew/"><img src="./docs/cover-ko.webp" width="100%" alt="여러 장의 스크린샷을 하나의 영단어 목록으로 정리하는 Snipdew"></a>
 
@@ -36,5 +36,7 @@
 - **[Android](https://support.google.com/chrome/answer/9658361?hl=ko&co=GENIE.Platform%3DAndroid)** — Chrome 메뉴에서 **설치 및 바로가기 만들기 → 설치**를 선택하세요. 버전에 따라 **홈 화면에 추가**로 표시될 수 있어요.
 
 홈 화면에서 처음 열 때는 설정에 **오프라인 사용 가능**이 표시될 때까지 인터넷 연결을 유지하세요. 사이트 데이터를 지우면 인식 파일을 다시 받아야 해요.
+
+첫 다운로드 중에 연결이 끊기면 페이지를 닫지 마세요. 다시 연결한 뒤 **남은 이미지 이어서 읽기**를 누르면 수정한 항목을 그대로 유지할 수 있어요.
 
 영어 인식은 기기에서 처리하며 이미지를 업로드하지 않아요. 저장한 목록에는 텍스트만 남고, 다른 기기와 자동으로 동기화되지 않아요.

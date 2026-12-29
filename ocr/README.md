@@ -41,7 +41,7 @@ Confidence guides review. It combines OCR confidence with conservative limits fo
 
 ## Processing and memory
 
-1. Decode the image once in a module worker where supported. If worker decoding is unavailable, use a temporary image and canvas in the document and transfer the pixels to the worker. The analysis canvas targets at most five megapixels and 8,192 pixels on either side. Original decoding still depends on available device memory.
+1. Decode the image once in a module worker where supported. If worker decoding is unavailable, load the fallback decoder on demand, use a temporary image and canvas in the document and transfer the pixels to the worker. The analysis canvas targets at most five megapixels and 8,192 pixels on either side. Original decoding still depends on available device memory.
 2. Estimate background brightness in small tiles, group contrasting pixels into lines and score aligned columns. Automatic mode favors a main word on the left with a separate review label on the right. It checks for solid bullets and punctuation after faint numbered labels so that a dim first word can stay in a phrase. A manual crop can isolate a different column.
 3. Place up to 20 detected rows at a time on a compact grayscale page. Run the bundled English LSTM model and map its word positions back to the original image. Retry uncertain lines separately. An empty page can skip loading the model.
 4. Process incoming requests in submission order. One worker handles the batch and shuts down after 90 seconds of inactivity. `dispose()` cancels all pending work and releases the worker immediately. A subsequent request can create a new worker.

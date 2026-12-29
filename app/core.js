@@ -132,6 +132,12 @@ export function labelForError(error) {
   if(error?.name==='AbortError')return 'stopped'
   return 'failed'
 }
+// Keep completed pages (including corrections) and unreadable inputs out of
+// a retry. Only work that still has the original image can be resumed.
+export function resumablePages(pages) {
+  return pages.filter(p=>p.file&&p.status==='error'&&!p.rows.length&&
+    ['stopped','badNetwork','timeout','failed'].includes(p.error))
+}
 export function sortPages(pages,order) {
   if(order==='reverse')return [...pages].reverse()
   const byName=new Intl.Collator('en',{numeric:true,sensitivity:'base'})

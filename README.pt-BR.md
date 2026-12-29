@@ -1,4 +1,4 @@
-<p align="center"><a href="./README.md">English</a>  ·  <a href="./README.zh-Hans.md">简体中文</a>  ·  <a href="./README.zh-Hant.md">繁體中文</a>  ·  <a href="./README.ja.md">日本語</a>  ·  <a href="./README.ko.md">한국어</a>  ·  <a href="./README.es.md">Español</a>  ·  <strong>Português</strong></p>
+<p align="center"><a href="./README.zh-Hans.md">简体中文</a>&ensp;<a href="./README.zh-Hant.md">繁體中文</a>&ensp;<a href="./README.ja.md">日本語</a>&ensp;<a href="./README.ko.md">한국어</a> <a href="./README.md">English</a>&ensp;<a href="./README.es.md">Español</a>&ensp;<strong>Português</strong></p>
 
 <a href="https://icedud.github.io/snipdew/"><img src="./docs/cover-pt-BR.webp" width="100%" alt="O Snipdew reúne palavras em inglês de várias capturas de tela em uma lista"></a>
 
@@ -36,5 +36,7 @@ Toque em **Ver um exemplo**. Cada imagem tem seis itens, mas **meadow** aparece 
 - **[Android](https://support.google.com/chrome/answer/9658361?hl=pt-BR&co=GENIE.Platform%3DAndroid)** — No menu do Chrome, toque em **Instalar e criar atalho → Instalar**. Em algumas versões, a opção aparece como **Adicionar à tela inicial**.
 
 Na primeira vez que abrir o app pela tela inicial, mantenha a conexão até aparecer **Disponível offline** em **Configurações**. Se apagar os dados do site, você precisará baixar os arquivos novamente.
+
+Se o primeiro download for interrompido, mantenha a página aberta. Reconecte-se e toque em **Continuar com as imagens restantes**. Suas correções serão mantidas.
 
 O reconhecimento do inglês acontece no seu dispositivo. As imagens não são enviadas para servidores. As listas salvas contêm apenas texto e não são sincronizadas entre dispositivos.
