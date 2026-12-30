@@ -37,6 +37,15 @@
 
 轻点 Spot，它会跳一下。长按后松手，它会跳得更高。在 Spot 上左右滑动就能让它转圈，也可以用 **Tab** 选中 Spot，再按 **←** 或 **→**。
 
+<details>
+<summary>看看简约模式里的 Spot</summary>
+
+慢慢拖，可以停在任意角度。轻轻一甩，Spot 就会转圈。转到一半也能抓住它往回拖。
+
+<p align="center"><a href="https://icedud.github.io/snipdew/"><img src="./docs/turn.webp" width="336" alt="Spot 在固定的三个按钮上方转圈、跳跃。从左到右依次是示例、选图、粘贴。"></a></p>
+
+</details>
+
 ## 添加到手机主屏幕
 
 | 设备 | 先[打开拾词](https://icedud.github.io/snipdew/)，再按以下步骤操作 |

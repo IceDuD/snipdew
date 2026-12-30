@@ -33,6 +33,15 @@
 
 Spot をタップするとジャンプし、長押しして離すともっと高く跳びます。左右にスワイプすると、くるっと回ります。キーボードでは **Tab** で Spot にフォーカスを移し、**←** または **→** を押してください。
 
+<details>
+<summary>ミニマルモードの Spot を見る</summary>
+
+ゆっくりドラッグすると好きな角度で止められます。指で弾いて回転させたり、途中でつかんで逆向きに回したりできます。
+
+<p align="center"><a href="https://icedud.github.io/snipdew/"><img src="./docs/turn.webp" width="336" alt="3 つのボタンの上で、Spot が回ってジャンプします。ボタンは左からサンプル、画像の選択、貼り付けです。"></a></p>
+
+</details>
+
 ## パソコンとスマートフォンで使う
 
 - **[Windows x64](./desktop/README.md)** — ダウンロードした Snipdew.exe を直接起動できます。英語の認識モデルを同梱しています。実行には .NET Framework 4.8 と Microsoft Edge WebView2 ランタイムが必要です。

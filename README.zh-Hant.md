@@ -33,6 +33,15 @@
 
 輕點 Spot，它會跳一下。長按後放開，它會跳得更高。在 Spot 上左右滑動就能讓它轉圈，也可以用 **Tab** 選取 Spot，再按 **←** 或 **→**。
 
+<details>
+<summary>看看簡約模式裡的 Spot</summary>
+
+慢慢拖曳，可以停在任意角度。輕輕一滑，Spot 就會轉圈。轉到一半也能抓住它往回拖。
+
+<p align="center"><a href="https://icedud.github.io/snipdew/"><img src="./docs/turn.webp" width="336" alt="Spot 在三個固定的按鈕上方轉圈、跳躍。從左到右依序是範例、選圖、貼上。"></a></p>
+
+</details>
+
 ## 在電腦與手機上使用
 
 - **[Windows x64](./desktop/README.md)** — 下載後直接執行 Snipdew.exe，免安裝。內含英文辨識模型，需有 .NET Framework 4.8 與 Microsoft Edge WebView2 執行階段。

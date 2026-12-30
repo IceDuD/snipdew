@@ -33,6 +33,15 @@ Activa **Ajustes → Modo minimalista** para ver solo los iconos y a Spot en la 
 
 Toca a Spot para que salte. Mantén pulsado y suelta para que salte más alto. Para que gire, desliza el dedo sobre Spot hacia la izquierda o la derecha, o selecciónalo con **Tab** y pulsa **←** o **→**.
 
+<details>
+<summary>Ver a Spot en modo minimalista</summary>
+
+Arrastra despacio para detener a Spot en cualquier ángulo. Desliza rápido para que gire. Puedes atraparlo en pleno giro y cambiar de dirección.
+
+<p align="center"><a href="https://icedud.github.io/snipdew/"><img src="./docs/turn.webp" width="336" alt="Spot gira y salta sobre tres botones fijos. De izquierda a derecha, sirven para probar el ejemplo, elegir imágenes y pegar."></a></p>
+
+</details>
+
 ## En el ordenador y en el móvil
 
 - **[Windows x64](./desktop/README.md)** — Descarga y abre Snipdew.exe sin instalarlo. Incluye el modelo de reconocimiento de inglés. Requiere .NET Framework 4.8 y el entorno de ejecución de Microsoft Edge WebView2.

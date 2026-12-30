@@ -37,15 +37,18 @@ export function createSpot(button) {
   const cap=button.querySelector('[data-layer=cap]')
   const eyes=button.querySelector('[data-layer=eyes]')
   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+  // Read the initial preference once. Polling this same MediaQueryList
+  // in a rendering frame can consume a pending change before its event.
+  let reduced=reduce.matches
   const turn=createTurn(), lag=spring(), lift=spring()
-  let renderVolume,skipClick=false
+  let renderVolume,skipClick=false,charge=0
   let off=false,reading=false,onStage=true,pressed=null
   let hideAfter=0
   let raf=0,idle=0,last=0,stamp=0,nextBlink=3.2,blinkAt=-3,dx=0,dy=0,tilt=0
   let y=0,vy=0,ready=-1,jump=0,floor=true,hops=0
   let celebration=-6,lookEnd=-1
   const squash=spring(), hat=spring(), lean=spring(), lookX=spring(),lookY=spring()
-  const quiet=()=>reduce.matches||off
+  const quiet=()=>reduced||off
 
   function simulate(dt,t) {
     if(ready>0 && t>ready) {
@@ -181,7 +184,11 @@ export function createSpot(button) {
     const still=quiet()
     const dt=last?clamp(t-last,0,.062):.02
     last=t
-    if(still){draw(0,true);return}
+    if(still){
+      if(pressed||turn.active)releaseTurn()
+      draw(0,true)
+      return
+    }
     turn.step(t)
     button.classList.toggle('turning',turn.active)
     for(let left=dt;left>0;left-=1/160)simulate(Math.min(left,1/160),t)
@@ -250,12 +257,24 @@ export function createSpot(button) {
     stop()
     releaseTurn()
     if(document.hidden)renderVolume=null
-    if(quiet())settle()
+    if(document.hidden||quiet()){
+      settle()
+      for(const s of [squash,hat,lean,lookX,lookY])s.x=s.v=0
+      y=vy=hops=jump=tilt=dx=dy=stamp=charge=0
+      floor=true
+      ready=lookEnd=-1
+      celebration=blinkAt=-6
+      nextBlink=performance.now()/1000+3.2
+    }
     if(!document.hidden) {last=0;wake()}
   }
   document.addEventListener('visibilitychange',reset)
-  reduce.addEventListener?.('change',reset)
-  let charge=0
+  function motionChange(e){
+    reduced=e.matches
+    reset()
+  }
+  if(reduce.addEventListener)reduce.addEventListener('change',motionChange)
+  else reduce.addListener?.(motionChange)
   button.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0||quiet()||window.visualViewport?.scale>1.01)return
     skipClick=false

@@ -33,6 +33,15 @@ Ative **Configurações → Modo minimalista** para ver só os ícones e o Spot 
 
 Toque no Spot para ele pular. Pressione e segure, depois solte para ele pular mais alto. Para fazê-lo girar, deslize o dedo sobre ele para a esquerda ou a direita, ou selecione o Spot com **Tab** e pressione **←** ou **→**.
 
+<details>
+<summary>Veja o Spot no modo minimalista</summary>
+
+Arraste devagar para parar o Spot em qualquer posição. Deslize rápido para ele girar. Você pode segurá-lo no meio do giro e mudar a direção.
+
+<p align="center"><a href="https://icedud.github.io/snipdew/"><img src="./docs/turn.webp" width="336" alt="O Spot gira e pula acima dos três botões fixos. Da esquerda para a direita, eles servem para testar o exemplo, escolher imagens e colar."></a></p>
+
+</details>
+
 ## No computador e no celular
 
 - **[Windows x64](./desktop/README.md)** — Baixe e execute o Snipdew.exe sem precisar instalar o aplicativo. O modelo de reconhecimento de inglês já vem incluído. É necessário ter o .NET Framework 4.8 e o Microsoft Edge WebView2 Runtime.

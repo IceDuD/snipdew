@@ -37,6 +37,15 @@ Use the bookmark to save today’s list. In **Saved lists**, tap the copy icon b
 
 Tap Spot for a hop. Hold and release to jump higher. Swipe left or right to spin Spot, or focus Spot with **Tab** and press **←** or **→**.
 
+<details>
+<summary>See Minimal mode in motion</summary>
+
+Drag slowly to turn Spot. Flick to spin, then drag the other way to reverse course.
+
+<p align="center"><a href="https://icedud.github.io/snipdew/"><img src="./docs/turn.webp" width="336" alt="Spot turns and jumps above three fixed buttons. From left to right, they let you try the example, choose images and paste."></a></p>
+
+</details>
+
 ## On your phone
 
 | Device | Open [Snipdew](https://icedud.github.io/snipdew/) and follow these steps |

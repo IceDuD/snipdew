@@ -33,6 +33,15 @@
 
 Spot을 톡 누르면 폴짝 뛰고, 길게 눌렀다 놓으면 더 높이 뛰어요. 좌우로 밀면 빙글 돌아요. 키보드에서는 **Tab**으로 Spot을 선택한 뒤 **←** 또는 **→** 키를 누르세요.
 
+<details>
+<summary>미니멀 모드의 Spot 보기</summary>
+
+천천히 드래그하면 원하는 각도에서 멈출 수 있어요. 가볍게 밀어서 돌리다가 다시 잡고 반대 방향으로 돌려 보세요.
+
+<p align="center"><a href="https://icedud.github.io/snipdew/"><img src="./docs/turn.webp" width="336" alt="고정된 버튼 세 개 위에서 Spot이 빙글 돌고 점프해요. 왼쪽부터 예시, 이미지 선택, 붙여넣기예요."></a></p>
+
+</details>
+
 ## 컴퓨터와 휴대폰에서 사용하기
 
 - **[Windows x64](./desktop/README.md)** — Snipdew.exe를 내려받아 설치 없이 실행하세요. 영어 인식 모델이 포함되어 있어요. .NET Framework 4.8과 Microsoft Edge WebView2 런타임이 필요해요.
