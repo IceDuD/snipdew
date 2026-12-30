@@ -29,7 +29,7 @@ Pulsa **Probar un ejemplo**. Las dos capturas contienen seis entradas cada una. 
 4. an array of
 ~~~
 
-Activa **Ajustes → Modo minimalista** para ver solo los iconos y a Spot en la pantalla de inicio. El editor y los ajustes conservan sus etiquetas.
+Activa **Ajustes → Modo minimalista** para ver solo los iconos y a Spot en la pantalla de inicio. El botón azul de la izquierda te permite elegir capturas y el de la derecha, pegarlas. Desactiva el modo minimalista para probar el ejemplo.
 
 Toca a Spot para que salte. Mantén pulsado y suelta para que salte más alto. Para que gire, desliza el dedo sobre Spot hacia la izquierda o la derecha, o selecciónalo con **Tab** y pulsa **←** o **→**.
 
@@ -38,7 +38,7 @@ Toca a Spot para que salte. Mantén pulsado y suelta para que salte más alto. P
 
 Arrastra despacio para detener a Spot en cualquier ángulo. Desliza rápido para que gire. Puedes atraparlo en pleno giro y cambiar de dirección.
 
-<p align="center"><a href="https://icedud.github.io/snipdew/"><img src="./docs/turn.webp" width="336" alt="Spot gira y salta sobre tres botones fijos. De izquierda a derecha, sirven para probar el ejemplo, elegir imágenes y pegar."></a></p>
+<p align="center"><a href="https://icedud.github.io/snipdew/"><img src="./docs/turn.webp" width="336" alt="Spot gira y salta sobre dos botones fijos. El de la izquierda permite elegir capturas y el de la derecha, pegarlas."></a></p>
 
 </details>
 

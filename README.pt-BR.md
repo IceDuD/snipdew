@@ -29,7 +29,7 @@ Toque em **Ver um exemplo**. Cada imagem tem seis itens, mas **meadow** aparece 
 4. an array of
 ~~~
 
-Ative **Configurações → Modo minimalista** para ver só os ícones e o Spot na tela inicial. Os textos do editor e das configurações continuam visíveis.
+Ative **Configurações → Modo minimalista** para ver só os ícones e o Spot na tela inicial. Toque no botão azul à esquerda para escolher as capturas ou no ícone à direita para colar. Desative o modo minimalista para testar o exemplo.
 
 Toque no Spot para ele pular. Pressione e segure, depois solte para ele pular mais alto. Para fazê-lo girar, deslize o dedo sobre ele para a esquerda ou a direita, ou selecione o Spot com **Tab** e pressione **←** ou **→**.
 
@@ -38,7 +38,7 @@ Toque no Spot para ele pular. Pressione e segure, depois solte para ele pular ma
 
 Arraste devagar para parar o Spot em qualquer posição. Deslize rápido para ele girar. Você pode segurá-lo no meio do giro e mudar a direção.
 
-<p align="center"><a href="https://icedud.github.io/snipdew/"><img src="./docs/turn.webp" width="336" alt="O Spot gira e pula acima dos três botões fixos. Da esquerda para a direita, eles servem para testar o exemplo, escolher imagens e colar."></a></p>
+<p align="center"><a href="https://icedud.github.io/snipdew/"><img src="./docs/turn.webp" width="336" alt="O Spot gira e pula acima de dois botões fixos. O da esquerda serve para escolher capturas e o da direita, para colar."></a></p>
 
 </details>
 

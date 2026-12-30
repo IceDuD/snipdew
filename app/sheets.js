@@ -4,7 +4,7 @@ import { selector,showExcerpt } from './region.js'
 
 const esc=value=>String(value??'').replace(/[&"'<>]/g,c=>({'&':'&amp;','"':'&quot;',"'":'&#39;','<':'&lt;','>':'&gt;'}[c]))
 const repo='https://github.com/IceDuD/snipdew'
-const version='1.1.0'
+const version='1.1.1'
 export function createSheets(api) {
   const {t,prefs,icon,data}=api
   const dialog=document.getElementById('sheet')

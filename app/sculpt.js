@@ -69,8 +69,12 @@ function surface(kind,outline,ox,oy,radius,steps) {
         const lobe=(length-55)*scale*scale
         z+=depth*(lobe*.75+3.4*Math.sin(y*.124+depth*.55)*scale)
         z+=scale*scale*(3.1*Math.sin(y*.096)-1.6*Math.cos(x*.10))
+        // Keep the front outline. Slim the stuffing before computing
+        // lighting and eye contact, with two soft lobes on the back.
+        const fold=depth<0?2.5*Math.cos(.157*y):.72*Math.cos(.125*y)
+        z=.8*z+depth*depth*fold
       }else if(kind===felt){
-        y+=6*depth*scale
+        y+=5*depth*scale
       }
       vertices[v++]=x+ox
       vertices[v++]=y+oy
@@ -102,29 +106,59 @@ function surface(kind,outline,ox,oy,radius,steps) {
     // Attach a seamless patch of fine curls to the surface. Keeping these
     // coordinates in object space lets the pile move with the soft body.
     const x=V[addr]-ox,y=V[addr+1]-oy,z=V[addr+2]
-    V[addr+6]=Math.atan2(x,z)*(6*128/TAU)+y*.12
-    V[addr+7]=Math.atan2(y,Math.hypot(x,z))*142
+    if(kind===wool){
+      // A continuous, gently varying nap, even across the wrap at ±π.
+      V[addr+6]=Math.atan2(x,z)*(6*128/TAU)+y*.12+5*Math.sin(x*.106+y*.08)+3.7*Math.cos(y*.16-z*.128)
+      V[addr+7]=Math.atan2(y,Math.hypot(x,z))*142+3.7*Math.cos(x*.103-z*.052)+2.1*Math.sin(y*.087-z*.16)
+    }
   }
-  return {kind,vertices,screen,faces}
+  const lighting=kind===wool?plushNormals(vertices,ox,oy):null
+  return {kind,vertices,screen,faces,lighting}
+}
+// A soft fabric diffuses light across the folds. Use a smooth ellipsoid
+// for the broad highlight and recover a little contour detail near the
+// seam. The real normals still drive contact, silhouette and fibers.
+function plushNormals(v,ox,oy){
+  const out=new Float32Array(v.length/8*3)
+  for(let i=0,j=0;i<v.length;i+=8,j+=3){
+    let x=(v[i]-ox)/(57*57),y=(v[i+1]-oy)/(54*54),z=v[i+2]/(44*44)
+    const detail=.025+.16*Math.max(0,1-Math.abs(v[i+2])/34)**2
+    const weight=(1-detail)/Math.hypot(x,y,z)
+    x=x*weight+detail*v[i+3]
+    y=y*weight+detail*v[i+4]
+    z=z*weight+detail*v[i+5]
+    const norm=1/Math.hypot(x,y,z)
+    out[j]=x*norm;out[j+1]=y*norm;out[j+2]=z*norm
+  }
+  return out
 }
 function pile(){
   const patch=new Int8Array(128*128)
   let seed=37991
   const next=()=>((seed=seed*16807%2147483647)/2147483647)-.5
   for(let i=0;i<patch.length;i++){
-    const k=(i-128+(i%9===0?0:1))&16383
-    patch[i]=(next()+next()+next())*29+patch[k]*.51
+    const k=(i-128+((seed&7)<2?0:1))&16383
+    patch[i]=(next()+next()+next())*29+patch[k]*.63
   }
-  return patch
+  // Prefilter once at mesh creation, matching the soft resting artwork.
+  // Wrap each row independently to keep the nap seamless. Use the raw
+  // seed field for the position and direction of individual edge fibers.
+  const nap=patch.map((value,i)=>{
+    const row=i&~127
+    const vertical=patch[(i-128)&16383]+patch[(i+128)&16383]
+    const horizontal=patch[row|((i-1)&127)]+patch[row|((i+1)&127)]
+    return Math.round(.44*value+.055*(vertical+horizontal))
+  })
+  return {grain:patch,nap}
 }
 
 function shade(kind,x,y,z,nx,ny,nz){
   if(kind===wool){
-    const diffuse=132-37*nx-23*ny+5*nz-.44*(y-95)
+    const diffuse=130-36*nx-18*ny+7*nz-.49*(y-95)
     const rim=(1-Math.abs(nz))**3
     const seam=(88-x)*.28+62-y
     const cap=clamp((seam+8)*1.18,0,31)*clamp(1-(x-86)**2/2450,0,1)
-    return clamp(diffuse+29*rim-cap,70,200)
+    return clamp(diffuse+33*rim-cap,70,200)
   }
   if(kind===bead){
     const key=Math.max(0,nz*.82-ny*.54-nx*.19)
@@ -149,10 +183,10 @@ function contact(mesh,x,y){
     const sample=k=>v[a+k]*(1-p-q)+v[b+k]*p+v[c+k]*q
     return {z:sample(2),sx:-sample(3)/sample(5),sy:-sample(4)/sample(5)}
   }
-  return {z:46,sx:0,sy:0}
+  return {z:37,sx:0,sy:0}
 }
 function project(mesh,scale,angle,xShift,yShift,zShift,squeeze=1,roll=0,sx=0,sy=0){
-  const {vertices:v,screen:s,kind}=mesh
+  const {vertices:v,screen:s,kind,lighting}=mesh
   const sin=Math.sin(angle),cos=Math.cos(angle),c=Math.cos(roll),d=Math.sin(roll)
   for(let i=0,k=0;i<v.length;i+=8,k+=6){
     const x=v[i],y=v[i+1],z=v[i+2]+zShift+x*sx+y*squeeze*sy
@@ -160,13 +194,16 @@ function project(mesh,scale,angle,xShift,yShift,zShift,squeeze=1,roll=0,sx=0,sy=
     const Y=(x-xShift)*d+(y-yShift)*c+yShift
     const vx=(kind===bead?x+xShift:X)-101
     const vy=kind===bead?y*squeeze+yShift:Y
-    const u=kind===bead?x/4.32:v[i+3],w=kind===bead?v[i+2]/2.2:v[i+5]
+    const j=k/2
+    const u=lighting?lighting[j]:kind===bead?x/4.32:v[i+3]
+    const ny=lighting?lighting[j+1]:kind===bead?y/6.19:v[i+4]
+    const w=lighting?lighting[j+2]:kind===bead?v[i+2]/2.2:v[i+5]
     const nx=u*cos+w*sin
     const nz=w*cos-u*sin
     s[k]=(80+vx*cos+z*sin)*scale-.5
     s[k+1]=vy*scale-.5
     s[k+2]=z*cos-vx*sin
-    let light=shade(kind,x,y,z,nx,kind===bead?y/6.19:v[i+4],nz)
+    let light=shade(kind,x,y,z,nx,ny,nz)
     if(kind===wool&&z>24&&y<100){
       const X=Math.abs(x-100.75-xShift)-13.15,Y=y-81.5-yShift
       const fall=1-X*X/92-Y*Y/121
@@ -192,9 +229,9 @@ function fluff(state,body,angle,scale){
     if(Math.abs(nz)>.39)continue
     const nx=v[k+3]*cos+v[k+5]*sin,ny=v[k+4]
     const A=6*a,B=6*b,C=6*c
-    const X=s[A],Y=s[A+1],Z=s[A+2]
-    const bx=s[B]-X,by=s[B+1]-Y,bz=s[B+2]-Z
-    const cx=s[C]-X,cy=s[C+1]-Y,cz=s[C+2]-Z
+    const X=s[A],Y=s[A+1]
+    const bx=s[B]-X,by=s[B+1]-Y
+    const cx=s[C]-X,cy=s[C+1]-Y
     for(let n=0;n<6;n++){
       const index=(i*79+n*41)&16383
       // Fractional coordinates. The grain table is bounded well inside
@@ -204,12 +241,14 @@ function fluff(state,body,angle,scale){
       if(p+q>1){p=1-p;q=1-q}
       const l=.97+grain[(index+4)&16383]*.022
       const skew=grain[(index+5)&16383]*.043
-      const light=s[A+3]+grain[(index+3)&16383]*1.3
-      const x=X+p*bx+q*cx,y=Y+p*by+q*cy,z=Z+p*bz+q*cz
+      const light=s[A+3]+grain[(index+3)&16383]*.86
+      const x=X+p*bx+q*cx,y=Y+p*by+q*cy
       const dx=(nx*l+skew*ny)*scale,dy=(ny*l-skew*nx)*scale
       for(let j=1;j<=3;j++){
         const pos=((x+dx*j/3+.5)|0)+((y+dy*j/3+.5)|0)*size
-        if(depth[pos]>z+.7)continue
+        // A grazing facet inside the silhouette must not draw a stripe
+        // of high-contrast fibers across the smooth face.
+        if(depth[pos]!==-1000)continue
         const h=pos*4
         pixels[h]=light*.66-31+Math.max(0,light-153)*.58
         pixels[h+1]=light
@@ -223,7 +262,7 @@ function fluff(state,body,angle,scale){
 // Convex and concave pieces use the same depth test. Draw an orthographic
 // triangle as horizontal spans, stepping the material coordinates in X.
 function raster(state,mesh){
-  const {pixels,depth,size,grain}=state
+  const {pixels,depth,size,nap}=state
   const {screen:s,faces,kind}=mesh
   for(let i=0;i<faces.length;i+=3){
     let a=faces[i]*6,b=faces[i+1]*6,c=faces[i+2]*6
@@ -262,7 +301,7 @@ function raster(state,mesh){
         if(kind===wool){
           const X=Math.floor(S),Y=Math.floor(T),fx=S-X,fy=T-Y
           const a=X&127,b=(X+1)&127,c=(Y&127)<<7,d=((Y+1)&127)<<7
-          const fleck=(grain[c+a]*(1-fx)+grain[c+b]*fx)*(1-fy)+(grain[d+a]*(1-fx)+grain[d+b]*fx)*fy
+          const fleck=(nap[c+a]*(1-fx)+nap[c+b]*fx)*(1-fy)+(nap[d+a]*(1-fx)+nap[d+b]*fx)*fy
           pixels[j]=light*.66-31+Math.max(0,light-153)*.58+fleck
           pixels[j+1]=light+fleck
           pixels[j+2]=light*.94+79+fleck
@@ -279,11 +318,11 @@ function raster(state,mesh){
 
 export function sculpt(plane=document.createElement('canvas')){
   const body=surface(wool,rim(plush,7),101,97,50,32)
-  const cap=surface(felt,rim(beret,9),84,45,40,24)
+  const cap=surface(felt,rim(beret,9),84,45,32,24)
   const stem=surface(pin,oval(3.7,6.6,16).map((v,i)=>v+(i%2?22.8:87)),87,22.8,3.4,12)
   const eye=surface(bead,oval(4.32,6.19,28),0,0,2.2,20)
   const ctx=plane.getContext('2d')
-  const state={size:0,grain:pile()}
+  const state={size:0,...pile()}
   let last
   return function draw(target,{angle,tilt=0,height=0,gaze=0,pitch=0,blink=1,lag=0,scale=2}){
     const size=scale*160
@@ -315,7 +354,7 @@ export function sculpt(plane=document.createElement('canvas')){
       raster(state,eye)
     }
     for(const part of [cap,stem]){
-      project(part,scale,angle+lag,88,51,part===stem?6:11,1,tilt)
+      project(part,scale,angle+lag,88,51,part===stem?4.2:7.6,1,tilt)
       const s=part.screen
       for(let k=1;k<s.length;k+=6)s[k]+=scale*height
       raster(state,part)

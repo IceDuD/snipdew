@@ -30,7 +30,7 @@
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 html{background:var(--bg);color:var(--text);min-width:278px}
-body{margin:0;line-height:1.55;overflow-wrap:anywhere;accent-color:var(--ink)}
+body{margin:0;background:var(--bg);line-height:1.55;overflow-wrap:anywhere;accent-color:var(--ink)}
 h1,h2,h3,p,ul,ol,pre{margin:0}
 a{color:var(--ink);text-decoration:none}
 button,a,input,select,textarea{font:inherit;-webkit-tap-highlight-color:transparent;color:inherit}
@@ -155,7 +155,6 @@ main{flex:1;display:flex;flex-direction:column}
 #demo{color:var(--ink);gap:2px;font-weight:610;min-height:42px}
 #demo .icon{height:15px;width:15px;transition:transform .35s var(--spring)}
 #demo:hover .icon{transform:translateX(3px)}
-#demo [data-icon=demo]{display:none}
 #resume{margin-top:14px;display:flex;gap:4px;align-items:center}
 footer{display:flex;align-items:center;justify-content:center;padding:12px 12px 24px}
 #privacy{font-size:13px;color:var(--hint);min-height:40px;font-weight:540;gap:6px;max-width:100%;white-space:normal}
@@ -264,6 +263,26 @@ dialog{
 dialog[open]{animation:rise .31s var(--ease)}
 dialog::backdrop{background:rgba(28,34,62,.25);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
 [data-mode=dark] dialog::backdrop{background:#0007}
+/* Keep the color under the system status bar stable when a sheet closes.
+   Some installed browsers reserve the bar outside the viewport (inset 0).
+   Leave the first pixels clear there too. The native backdrop still owns
+   the whole hit area, including the clear edge. */
+@supports selector(body:has(dialog[open])){
+  @media (any-pointer:coarse),(display-mode:standalone),(max-width:680px){
+    body::before{
+      content:"";position:fixed;inset:0 0 auto;z-index:6;pointer-events:none;
+      height:calc(var(--safe-t) + 14px);
+      background:linear-gradient(var(--bg) calc(var(--safe-t) + 4px),var(--fade))
+    }
+    #sheet::backdrop{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+    body:has(#sheet[open])::after{
+      content:"";position:fixed;inset:calc(var(--safe-t) + 5px) 0 0;z-index:81;pointer-events:none;
+      background:linear-gradient(rgba(28,34,62,0),rgba(28,34,62,.25) 30px);
+      -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)
+    }
+    [data-mode=dark] body:has(#sheet[open])::after{background:linear-gradient(#0000,#0007 30px)}
+  }
+}
 dialog.wide{width:min(770px,calc(100vw - 30px))}
 @keyframes rise{0%{opacity:0;transform:translateY(17px) scale(.98)}}
 .sheet-body{display:flex;flex-direction:column;max-height:inherit}
@@ -592,7 +611,7 @@ textarea.field{min-height:9em;max-height:49vh;white-space:pre-wrap}
 
 /* Minimal mode is scoped to the home screen. Names are supplied separately
    from the visual labels so that switches and buttons remain accessible. */
-:root[data-minimal] :is(.brand span,.brand b,.brief,.drag-hint,.caption,#paste kbd,#demo [data-t],#demo [data-icon=right]){display:none}
+:root[data-minimal] :is(.brand span,.brand b,.brief,.caption,#paste kbd){display:none}
 :root[data-minimal] #hero{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 :root[data-minimal] #install{margin:0;width:44px;min-height:44px;padding:0;gap:0}
 :root[data-minimal] #install .icon{width:21px;height:21px}
@@ -605,22 +624,18 @@ textarea.field{min-height:9em;max-height:49vh;white-space:pre-wrap}
   height:var(--size);width:min(100%,calc(var(--size) * 1.7));margin:0
 }
 :root[data-minimal] .launch{
-  --side:clamp(51px,15vw,60px);
-  display:flex;align-items:center;justify-content:center;gap:clamp(13px,4.7vw,22px);margin-top:clamp(20px,5.4dvh,48px)
+  --side:clamp(56px,16.5vw,72px);
+  display:flex;align-items:center;justify-content:center;gap:clamp(18px,5.6vw,26px);margin-top:clamp(20px,5.4dvh,48px)
 }
-:root[data-minimal] :is(.actions,.after){display:contents}
-:root[data-minimal] :is(#choose,#paste,#demo){
+:root[data-minimal] .actions{display:contents}
+:root[data-minimal] :is(#choose,#paste){
   width:var(--side);height:var(--side);min-width:0;min-height:0;border-radius:50%;padding:0;gap:0;flex:none
 }
 :root[data-minimal] #choose{
-  width:calc(var(--side) + 16px);height:calc(var(--side) + 16px);
   box-shadow:inset 0 2px 2px #ffffff4a,0 9px 24px -5px #4f6de667,0 2px 4px #3348b226
 }
 :root[data-minimal] #choose .icon{width:30px;height:30px;stroke-width:1.75}
-:root[data-minimal] #paste .icon{width:24px;height:24px}
-:root[data-minimal] #demo{order:-1;background:var(--glass);color:var(--text);border:1px solid var(--line);box-shadow:var(--shadow)}
-:root[data-minimal] #demo [data-icon=demo]{display:flex}
-:root[data-minimal] #demo .icon{width:24px;height:24px;margin-left:1px;transform:none}
+:root[data-minimal] #paste .icon{width:28px;height:28px;stroke-width:1.75}
 :root[data-minimal] #resume{margin-top:19px;gap:4px;background:var(--chip);border-radius:99px}
 :root[data-minimal] #resume::before{content:"";height:16px;width:1px;background:var(--line2)}
 :root[data-minimal] #resume .btn{order:-1;width:44px;min-height:44px;padding:0;background:transparent}
@@ -650,7 +665,6 @@ textarea.field{min-height:9em;max-height:49vh;white-space:pre-wrap}
   :root[data-home] #toast.reversible{left:50%;right:auto;translate:-50% 0;bottom:auto!important;top:calc(var(--safe-t) + 4px)}
 }
 @media(hover:hover){
-  :root[data-minimal] #demo:hover{background:var(--paper);transform:translateY(-2px);box-shadow:0 9px 28px -10px rgba(66,94,150,.2)}
   :root[data-minimal] #choose:hover{box-shadow:inset 0 2px 2px #ffffff4a,0 12px 28px -5px #4f6de686,0 2px 4px #3348b226}
 }
 @container home (max-height:290px){

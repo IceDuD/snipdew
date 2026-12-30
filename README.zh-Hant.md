@@ -29,7 +29,7 @@
 4. an array of
 ~~~
 
-開啟「設定 → 簡約模式」，首頁只顯示圖示和 Spot。單字表和設定裡的文字會照常顯示。
+開啟「設定 → 簡約模式」，首頁只顯示圖示和 Spot。點左邊的藍色按鈕選圖，點右邊的剪貼簿貼上。關閉簡約模式就能試用範例。
 
 輕點 Spot，它會跳一下。長按後放開，它會跳得更高。在 Spot 上左右滑動就能讓它轉圈，也可以用 **Tab** 選取 Spot，再按 **←** 或 **→**。
 
@@ -38,7 +38,7 @@
 
 慢慢拖曳，可以停在任意角度。輕輕一滑，Spot 就會轉圈。轉到一半也能抓住它往回拖。
 
-<p align="center"><a href="https://icedud.github.io/snipdew/"><img src="./docs/turn.webp" width="336" alt="Spot 在三個固定的按鈕上方轉圈、跳躍。從左到右依序是範例、選圖、貼上。"></a></p>
+<p align="center"><a href="https://icedud.github.io/snipdew/"><img src="./docs/turn.webp" width="336" alt="Spot 在兩個固定按鈕上方轉圈、跳躍。左邊選圖，右邊貼上。"></a></p>
 
 </details>
 

@@ -190,10 +190,54 @@ test('the face travels across a solid body, disappears on the back and returns',
   const front=view(0),left=view(-44),right=view(44),side=view(90),back=view(180)
   assert.ok(front.eyes>450&&front.eyes<700)
   near(front.center,80,1)
-  assert.ok(left.center<55&&right.center>105)
-  assert.ok(side.width>90&&side.width<front.width-8)
+  // Eye travel follows the shallower depth of the face.
+  near(front.center-left.center,23.5,2)
+  near(right.center-front.center,23.5,2)
+  // Both profiles should be about two thirds of the frontal width.
+  // Protect the unchanged front, halfway poses and the full turn.
+  assert.ok(front.width>120&&front.width<128)
+  assert.ok(side.width>front.width*.61&&side.width<front.width*.7)
+  near(view(-90).width,side.width,2)
+  for(const direction of [-1,1]){
+    const oblique=view(direction*60)
+    assert.ok(oblique.width>side.width&&oblique.width<front.width)
+    assert.ok(view(direction*80).width<front.width*.73)
+  }
   assert.ok(side.eyes<front.eyes*.42)
   assert.equal(back.eyes,0)
   assert.ok(back.cap-front.cap>20)
   near(view(360).center,front.center,.1)
+})
+
+test('the back keeps its broad highlight without radial seams or harsh grain',()=>{
+  let pixels
+  const render=sculpt({getContext:()=>({
+    createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),
+    putImageData:raw=>{pixels=raw.data}
+  })})
+  render({drawImage(){}},{angle:Math.PI,scale:3})
+  const green=(x,y)=>pixels[((y|0)*480+(x|0))*4+1]
+  // Average rays through the central fabric, clear of the hat and rim.
+  const rays=Array.from({length:96},(_,i)=>{
+    const a=i*lap/96
+    let sum=0
+    for(let r=45;r<93;r++)sum+=green(240+r*Math.cos(a),291+r*Math.sin(a))
+    return sum/48
+  })
+  function amplitude(k){
+    let re=0,im=0
+    rays.forEach((value,i)=>{
+      re+=value*Math.cos(k*i*lap/rays.length)
+      im+=value*Math.sin(k*i*lap/rays.length)
+    })
+    return 2*Math.hypot(re,im)/rays.length
+  }
+  assert.ok(amplitude(1)>15)
+  assert.ok(Math.hypot(amplitude(5),amplitude(6),amplitude(7))<1.5)
+  let energy=0
+  for(let y=275;y<329;y++)for(let x=185;x<300;x++){
+    energy+=(green(x+1,y)-green(x,y))**2+(green(x,y+1)-green(x,y))**2
+  }
+  const grain=Math.sqrt(energy/(54*115*2))
+  assert.ok(grain>4&&grain<8)
 })

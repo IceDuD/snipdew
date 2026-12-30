@@ -33,7 +33,7 @@ Use `{n}` in a custom title to keep the count up to date. You can turn off numbe
 
 Use the bookmark to save today’s list. In **Saved lists**, tap the copy icon beside any list to copy it without replacing the list you are editing.
 
-**Settings → Minimal mode** hides text on the home screen only, leaving the icons and Spot.
+**Settings → Minimal mode** keeps the home screen icon-only. Under Spot, tap the blue button to choose screenshots or the clipboard to paste. Switch off Minimal mode to try the example.
 
 Tap Spot for a hop. Hold and release to jump higher. Swipe left or right to spin Spot, or focus Spot with **Tab** and press **←** or **→**.
 
@@ -42,7 +42,7 @@ Tap Spot for a hop. Hold and release to jump higher. Swipe left or right to spin
 
 Drag slowly to turn Spot. Flick to spin, then drag the other way to reverse course.
 
-<p align="center"><a href="https://icedud.github.io/snipdew/"><img src="./docs/turn.webp" width="336" alt="Spot turns and jumps above three fixed buttons. From left to right, they let you try the example, choose images and paste."></a></p>
+<p align="center"><a href="https://icedud.github.io/snipdew/"><img src="./docs/turn.webp" width="336" alt="Spot turns and jumps above two fixed buttons. Choose screenshots on the left or paste on the right."></a></p>
 
 </details>
 

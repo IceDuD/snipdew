@@ -253,9 +253,7 @@ function homeMode(){
   root.toggleAttribute('data-minimal',minimal)
   if(root.hasAttribute('data-home'))site.addEventListener('touchmove',anchorHome,{passive:false})
   else site.removeEventListener('touchmove',anchorHome)
-  const demo=$('#demo')
-  if(minimal&&demo.parentElement!==$('.launch'))$('.launch').prepend(demo)
-  if(!minimal&&demo.parentElement!==$('.after'))$('.after').append(demo)
+  $('.after').hidden=minimal
   const choose=$('#choose'), glyph=minimal?'photoAdd':'add'
   if(choose.dataset.icon!==glyph){
     choose.dataset.icon=glyph

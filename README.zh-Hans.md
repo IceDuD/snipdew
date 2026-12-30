@@ -33,7 +33,7 @@
 
 点书签可以存下今天的词单。想把昨天的词单再发一遍，打开「已存词单」，点那一条旁边的复制图标即可，当前编辑的内容会保留。
 
-开启「设置 → 简约模式」，首页只显示图标和 Spot。词单和设置里的文字照常显示。
+开启「设置 → 简约模式」，首页只显示图标和 Spot。点左边的蓝色按钮选图，点右边的剪贴板粘贴。想试试示例，关掉简约模式即可。
 
 轻点 Spot，它会跳一下。长按后松手，它会跳得更高。在 Spot 上左右滑动就能让它转圈，也可以用 **Tab** 选中 Spot，再按 **←** 或 **→**。
 
@@ -42,7 +42,7 @@
 
 慢慢拖，可以停在任意角度。轻轻一甩，Spot 就会转圈。转到一半也能抓住它往回拖。
 
-<p align="center"><a href="https://icedud.github.io/snipdew/"><img src="./docs/turn.webp" width="336" alt="Spot 在固定的三个按钮上方转圈、跳跃。从左到右依次是示例、选图、粘贴。"></a></p>
+<p align="center"><a href="https://icedud.github.io/snipdew/"><img src="./docs/turn.webp" width="336" alt="Spot 在两个固定按钮上方转圈、跳跃。左边选图，右边粘贴。"></a></p>
 
 </details>
 
