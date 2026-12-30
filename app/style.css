@@ -44,6 +44,7 @@ input::placeholder,textarea::placeholder{color:var(--hint);opacity:.9}
 button:disabled{cursor:default;opacity:.46}
 ::selection{background:#c4d8ff;color:#161d32}
 .sr-only{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap}
+#live{position:fixed;left:0;top:0;pointer-events:none}
 .icon{display:inline-block;flex:none;vertical-align:middle;pointer-events:none}
 button>span,.btn>span{pointer-events:none}
 .round,.btn,.quiet,.square{
@@ -76,6 +77,17 @@ button:active:not(:disabled),.btn:active:not(:disabled){transform:scale(.956);tr
   padding:var(--safe-t) env(safe-area-inset-right,0) var(--safe-b) env(safe-area-inset-left,0);
   position:relative;min-height:100vh;min-height:100svh;min-height:calc(100dvh - 1px);
 }
+/* A single viewport for the launcher. The editor remains in document flow,
+   and each dialog still owns its scrolling and safe-area insets. */
+:root[data-home],:root[data-home] body{height:100%;overflow:hidden;overscroll-behavior:none}
+:root[data-home] body{position:fixed;inset:0;height:100dvh}
+/* Restore the selected mode before showing any labels on a cold launch. */
+:root[data-home]:not([data-motion]) #site{visibility:hidden}
+:root[data-home]:not([data-motion]) .brand img{visibility:visible}
+:root[data-home] #site{height:100%;min-height:0;overflow:hidden;overflow:clip}
+:root[data-home] #site:not(.zoomed){touch-action:pinch-zoom}
+:root[data-home] :is(.top,footer){flex:none}
+:root[data-home] main{min-height:0}
 .aura{
   pointer-events:none;position:fixed;inset:0;contain:strict;
   background:
@@ -94,12 +106,19 @@ button:active:not(:disabled),.btn:active:not(:disabled){transform:scale(.956);tr
 #install{color:var(--sub);margin-right:6px;background:transparent;font-weight:580;padding:8px 12px}
 #install:hover{background:var(--hover);color:var(--ink)}
 main{flex:1;display:flex;flex-direction:column}
-#home{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;padding:30px 22px 58px}
-.intro{display:flex;align-items:center;flex-direction:column;text-align:center;width:100%;max-width:960px}
-#stage{height:178px;width:320px;max-width:100%;position:relative;display:grid;place-items:center;margin-bottom:21px}
+#home{
+  flex:1;display:flex;flex-direction:column;align-items:center;min-width:0;min-height:0;padding:30px 22px 58px;
+  container:home / size;overflow-x:hidden;overflow-y:auto;overscroll-behavior:none
+}
+.intro{display:flex;align-items:center;flex-direction:column;text-align:center;width:100%;max-width:960px;max-height:100%;margin-block:auto;flex:none}
+.intro>*{flex-shrink:0}
+.launch{display:contents}
+#stage{height:178px;min-height:54px;flex-shrink:1;width:320px;max-width:100%;position:relative;display:grid;place-items:center;margin-bottom:21px}
 #home-spot{height:100%;aspect-ratio:1;position:relative}
-#spot{position:absolute;inset:0;margin:auto;display:block;width:100%;height:100%;border-radius:50%;touch-action:manipulation;isolation:isolate}
-#spot:active{transform:scale(.975)}
+#spot{position:absolute;inset:0;margin:auto;display:block;width:100%;height:100%;border-radius:50%;touch-action:pan-y pinch-zoom;isolation:isolate;cursor:grab;-webkit-touch-callout:none}
+#home-spot #spot{touch-action:pinch-zoom}
+#site.zoomed #spot{touch-action:manipulation}
+#spot:active:not(:disabled){transform:none;cursor:grabbing}
 #spot canvas{position:absolute;bottom:-4%;left:-17%;width:134%;height:134%;pointer-events:none;opacity:0}
 #spot.loaded canvas{opacity:1}
 #spot img{position:absolute;pointer-events:none;object-fit:contain;display:block}
@@ -136,6 +155,7 @@ main{flex:1;display:flex;flex-direction:column}
 #demo{color:var(--ink);gap:2px;font-weight:610;min-height:42px}
 #demo .icon{height:15px;width:15px;transition:transform .35s var(--spring)}
 #demo:hover .icon{transform:translateX(3px)}
+#demo [data-icon=demo]{display:none}
 #resume{margin-top:14px;display:flex;gap:4px;align-items:center}
 footer{display:flex;align-items:center;justify-content:center;padding:12px 12px 24px}
 #privacy{font-size:13px;color:var(--hint);min-height:40px;font-weight:540;gap:6px;max-width:100%;white-space:normal}
@@ -318,6 +338,8 @@ textarea.field{min-height:9em;max-height:49vh;white-space:pre-wrap}
 .editing #toast{bottom:calc(110px + var(--safe-b))}
 #toast button{flex:none;min-height:25px;font-weight:730;padding:0 2px;text-decoration:underline;text-underline-offset:4px}
 #toast .icon{margin-right:-8px}
+#toast button .icon{display:none}
+#toast>.icon{display:none}
 
 /* The selection surface follows the actual image rather than its letterbox. */
 .photo{align-items:center;display:flex;justify-content:center;position:relative;width:100%;background:var(--faint);border-radius:17px;overflow:hidden;min-height:80px}
@@ -464,7 +486,13 @@ textarea.field{min-height:9em;max-height:49vh;white-space:pre-wrap}
   #hero,:is(:lang(zh),:lang(ja),:lang(ko)) #hero{font-size:30px}
   .after{margin:3px 0 0}
   .top{padding-block:5px}
-  footer{display:none}
+  :root[data-home] footer{
+    position:absolute;align-self:flex-start;margin-left:9px;bottom:max(4px,var(--safe-b));
+    width:44px;height:44px;padding:0
+  }
+  #privacy{width:44px;height:44px}
+  #privacy .caption{display:none}
+  #privacy .icon{width:20px;height:20px}
   #resume{grid-column:2;grid-row:5;margin-top:3px}
   dialog,dialog.wide{max-height:calc(97dvh - var(--keyboard,0px));margin-bottom:var(--keyboard,auto)}
   .sheet-head{padding-block:3px 0}
@@ -510,4 +538,147 @@ textarea.field{min-height:9em;max-height:49vh;white-space:pre-wrap}
   .sheet-actions .btn .icon{width:17px;height:17px}
   .dock-inner .btn .icon{width:17px;height:17px}
   .dock-inner .btn,.dock-inner #format{padding-inline:7px;font-size:13px}
+}
+
+/* Fit the launcher to the space left *after* system bars, the app bar
+   and footer. Extremely constrained views can still reach every action
+   by scrolling only the middle region. */
+@container home (min-height:500px) and (max-height:585px){
+  .intro:has(#resume:not([hidden])) #stage{height:144px;margin-bottom:14px}
+  .intro:has(#resume:not([hidden])) .actions{margin-top:20px}
+  .intro:has(#resume:not([hidden])) .after{margin-top:12px}
+}
+@container home (max-height:500px) and (min-height:220px){
+  #stage{height:clamp(78px,26cqh,121px);width:clamp(160px,49cqh,235px);margin-bottom:13px}
+  #hero,:is(:lang(zh),:lang(ja),:lang(ko)) #hero{font-size:clamp(25px,7cqh,33px)}
+  .brief{font-size:14px;line-height:1.5;margin-top:8px}
+  .actions{margin-top:18px}
+  .actions .btn{min-height:49px;padding-block:10px}
+  .after{margin-top:7px}
+  #resume{margin-top:3px}
+}
+@container home (max-height:365px){
+  .brief,.drag-hint{display:none}
+  .actions{margin-top:14px}
+}
+@container home (max-height:320px) and (max-width:429px){
+  .intro:has(#resume:not([hidden])) #hero{display:none}
+  .after{margin:1px 0 0}
+}
+@container home (max-height:320px) and (min-width:430px){
+  .intro{display:grid;grid-template-columns:clamp(105px,24cqw,170px) minmax(0,1fr);width:max-content;max-width:100%;column-gap:14px;justify-items:center}
+  #stage{grid-row:1/5;height:clamp(72px,46cqh,130px);width:100%;margin:0}
+  .flares{display:none}
+  #hero,:is(:lang(zh),:lang(ja),:lang(ko)) #hero{font-size:clamp(21px,9.5cqh,29px)}
+  .after{margin-top:0}
+  .actions{margin:10px auto 0;gap:8px}
+  #choose,#paste{min-width:0;font-size:15px;padding:9px 13px;min-height:44px}
+  #resume{grid-column:2;grid-row:5;margin-top:0}
+}
+@container home (max-height:257px) and (max-width:429px){
+  #stage{height:clamp(62px,32cqh,78px);margin-bottom:7px}
+  #hero,:is(:lang(zh),:lang(ja),:lang(ko)) #hero{font-size:22px}
+  .actions{margin-top:8px}
+  .actions .btn{min-height:44px;padding-block:8px}
+  .after{margin:0}
+  #resume{margin-top:2px}
+}
+@container home (max-height:228px){
+  #hero{display:none}
+}
+@media(max-height:380px) and (max-width:534px){
+  #home{padding-block:4px}
+}
+
+/* Minimal mode is scoped to the home screen. Names are supplied separately
+   from the visual labels so that switches and buttons remain accessible. */
+:root[data-minimal] :is(.brand span,.brand b,.brief,.drag-hint,.caption,#paste kbd,#demo [data-t],#demo [data-icon=right]){display:none}
+:root[data-minimal] #hero{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:root[data-minimal] #install{margin:0;width:44px;min-height:44px;padding:0;gap:0}
+:root[data-minimal] #install .icon{width:21px;height:21px}
+:root[data-minimal] #privacy{height:44px;width:44px;border-radius:50%}
+:root[data-minimal] #privacy .icon{width:20px;height:20px}
+:root[data-minimal] .intro{display:flex;width:100%;gap:0}
+:root[data-minimal] #stage{
+  --size:clamp(118px,min(48vw,31dvh),216px);
+  --size:clamp(82px,min(56cqw,45cqh),216px);
+  height:var(--size);width:min(100%,calc(var(--size) * 1.7));margin:0
+}
+:root[data-minimal] .launch{
+  --side:clamp(51px,15vw,60px);
+  display:flex;align-items:center;justify-content:center;gap:clamp(13px,4.7vw,22px);margin-top:clamp(20px,5.4dvh,48px)
+}
+:root[data-minimal] :is(.actions,.after){display:contents}
+:root[data-minimal] :is(#choose,#paste,#demo){
+  width:var(--side);height:var(--side);min-width:0;min-height:0;border-radius:50%;padding:0;gap:0;flex:none
+}
+:root[data-minimal] #choose{
+  width:calc(var(--side) + 16px);height:calc(var(--side) + 16px);
+  box-shadow:inset 0 2px 2px #ffffff4a,0 9px 24px -5px #4f6de667,0 2px 4px #3348b226
+}
+:root[data-minimal] #choose .icon{width:30px;height:30px;stroke-width:1.75}
+:root[data-minimal] #paste .icon{width:24px;height:24px}
+:root[data-minimal] #demo{order:-1;background:var(--glass);color:var(--text);border:1px solid var(--line);box-shadow:var(--shadow)}
+:root[data-minimal] #demo [data-icon=demo]{display:flex}
+:root[data-minimal] #demo .icon{width:24px;height:24px;margin-left:1px;transform:none}
+:root[data-minimal] #resume{margin-top:19px;gap:4px;background:var(--chip);border-radius:99px}
+:root[data-minimal] #resume::before{content:"";height:16px;width:1px;background:var(--line2)}
+:root[data-minimal] #resume .btn{order:-1;width:44px;min-height:44px;padding:0;background:transparent}
+:root[data-minimal] #resume .round .icon{width:17px;height:17px}
+:root[data-minimal] #resume button:hover{background:var(--hover)}
+:root[data-minimal] #toast{
+  padding:0;border-radius:50%;width:46px;height:46px;justify-content:center;
+  left:auto;right:max(13px,env(safe-area-inset-right));translate:none;bottom:calc(var(--safe-b) + 10px)!important
+}
+:root[data-minimal] #toast>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+:root[data-minimal] #toast button{display:grid;place-items:center;width:46px;height:46px;border-radius:50%}
+:root[data-minimal] #toast button span{display:none}
+:root[data-minimal] #toast .icon{display:block;margin:0}
+@media(max-height:735px){
+  :root[data-home] #toast.reversible{
+    padding:0;border-radius:50%;left:auto;translate:none;
+    right:max(12px,env(safe-area-inset-right));bottom:calc(var(--safe-b) + 5px)!important
+  }
+  :root[data-home] #toast.reversible>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  :root[data-home] #toast button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%}
+  :root[data-home] #toast button span{display:none}
+  :root[data-home] #toast button .icon{display:block;margin:0}
+  :root[data-home]:has(#toast.reversible:not([hidden])) #privacy{width:44px}
+  :root[data-home]:has(#toast.reversible:not([hidden])) #privacy .caption{display:none}
+}
+@media(max-height:480px) and (min-width:535px){
+  :root[data-home] #toast.reversible{left:50%;right:auto;translate:-50% 0;bottom:auto!important;top:calc(var(--safe-t) + 4px)}
+}
+@media(hover:hover){
+  :root[data-minimal] #demo:hover{background:var(--paper);transform:translateY(-2px);box-shadow:0 9px 28px -10px rgba(66,94,150,.2)}
+  :root[data-minimal] #choose:hover{box-shadow:inset 0 2px 2px #ffffff4a,0 12px 28px -5px #4f6de686,0 2px 4px #3348b226}
+}
+@container home (max-height:290px){
+  :root[data-minimal] .launch{margin-top:12px;--side:50px}
+  :root[data-minimal] #resume{margin-top:4px}
+  :root[data-minimal] .intro:has(#resume:not([hidden])) #stage{--size:clamp(63px,calc(100cqh - 128px),116px)}
+}
+@container home (max-height:330px) and (min-width:430px){
+  :root[data-minimal] .intro{display:grid;width:max-content;max-width:100%;grid-template-columns:auto auto;justify-items:center;column-gap:clamp(22px,7cqw,68px)}
+  :root[data-minimal] #stage{--size:clamp(76px,min(29cqw,65cqh),158px);grid-column:1;grid-row:1/3;width:var(--size)}
+  :root[data-minimal] .launch{grid-column:2;grid-row:1;margin:0;align-self:center}
+  :root[data-minimal] .intro:has(#resume[hidden]) .launch{grid-row:1/3}
+  :root[data-minimal] #resume{grid-column:2;grid-row:2;margin-top:10px}
+}
+@container home (max-height:228px) and (max-width:429px){
+  #home .intro{
+    width:max-content;max-width:100%;display:grid;grid-template-columns:clamp(60px,23cqw,86px) auto;
+    column-gap:12px;justify-items:center;align-items:center
+  }
+  #home #stage{height:clamp(54px,24cqw,83px);width:100%;grid-row:1/4;margin:0}
+  #home .flares,#home .drag-hint,#home #resume .caption{display:none}
+  #home .actions{margin:0;gap:6px}
+  #home #choose,#home #paste,#home #demo{min-width:0;font-size:13px;padding:0 4px;min-height:44px}
+  #home #resume{grid-column:2;margin-top:0}
+  #home #resume .btn{width:44px;padding:0}
+  :root[data-minimal] #home .launch{gap:8px;--side:44px;margin:0}
+  :root[data-minimal] #home .intro{grid-template-rows:auto}
+  :root[data-minimal] #home .intro:has(#resume[hidden]) #stage{grid-row:1}
+  :root[data-minimal] #home .intro:has(#resume:not([hidden])) #stage{grid-row:1/3}
+  :root[data-minimal] #home #resume{margin-top:6px}
 }

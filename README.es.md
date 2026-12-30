@@ -29,6 +29,10 @@ Pulsa **Probar un ejemplo**. Las dos capturas contienen seis entradas cada una. 
 4. an array of
 ~~~
 
+Activa **Ajustes → Modo minimalista** para ver solo los iconos y a Spot en la pantalla de inicio. El editor y los ajustes conservan sus etiquetas.
+
+Toca a Spot para que salte. Mantén pulsado y suelta para que salte más alto. Para que gire, desliza el dedo sobre Spot hacia la izquierda o la derecha, o selecciónalo con **Tab** y pulsa **←** o **→**.
+
 ## En el ordenador y en el móvil
 
 - **[Windows x64](./desktop/README.md)** — Descarga y abre Snipdew.exe sin instalarlo. Incluye el modelo de reconocimiento de inglés. Requiere .NET Framework 4.8 y el entorno de ejecución de Microsoft Edge WebView2.

@@ -73,21 +73,33 @@ function undo(){
 }
 function notify(key,{n,revert,release}={}) {
   deactivateToast()
+  if(!pages.length&&prefs.minimal&&['badImage','badNetwork','saveFail','draftFail'].includes(key)){
+    sheets.notice(t(key,{n}))
+    return
+  }
   const host=$('#toast')
-  const message=document.createTextNode('')
+  const message=document.createElement('span')
   host.replaceChildren(message)
+  host.classList.toggle('reversible',!!revert)
   if(revert){
     toastUndo=revert
     undoDispose=release
     const b=document.createElement('button')
     b.onclick=undo
+    b.innerHTML=icon('undo')+'<span></span>'
     host.append(b)
+  }else{
+    host.insertAdjacentHTML('beforeend',icon(['copied','saved'].includes(key)?'check':'warn'))
   }
   // Switching the interface language should preserve the original undo
   // action and its expiry, including while the settings dialog is open.
   translateToast=()=>{
-    message.data=t(key,{n})
-    if(revert)host.lastElementChild.textContent=t('undo')
+    message.textContent=t(key,{n})
+    if(revert){
+      const b=host.lastElementChild
+      b.lastElementChild.textContent=t('undo')
+      b.setAttribute('aria-label',t('undo'))
+    }
   }
   translateToast()
   host.style.removeProperty('bottom')
@@ -235,6 +247,27 @@ function theme(){
   document.documentElement.dataset.mode=mode
   $('#theme-color').content=mode==='dark'?'#10121a':'#fafbff'
 }
+function homeMode(){
+  const root=document.documentElement
+  const minimal=prefs.minimal&&root.hasAttribute('data-home')
+  root.toggleAttribute('data-minimal',minimal)
+  if(root.hasAttribute('data-home'))site.addEventListener('touchmove',anchorHome,{passive:false})
+  else site.removeEventListener('touchmove',anchorHome)
+  const demo=$('#demo')
+  if(minimal&&demo.parentElement!==$('.launch'))$('.launch').prepend(demo)
+  if(!minimal&&demo.parentElement!==$('.after'))$('.after').append(demo)
+  const choose=$('#choose'), glyph=minimal?'photoAdd':'add'
+  if(choose.dataset.icon!==glyph){
+    choose.dataset.icon=glyph
+    choose.querySelector('.icon')?.remove()
+    choose.insertAdjacentHTML('afterbegin',icon(glyph))
+  }
+  // Minimal home keeps names for assistive tech without hover callouts.
+  for(const el of $$('#site [data-tip]')){
+    if(minimal)el.removeAttribute('title')
+    else el.title=t(el.dataset.tip)
+  }
+}
 function localize(){
   locale=resolveLanguage(prefs.language,navigator.languages?.length?navigator.languages:[navigator.language])
   t=translator(locale)
@@ -252,8 +285,22 @@ function localize(){
   const [pre,hi,post]=t('hero').split('*')
   const em=document.createElement('em')
   em.textContent=hi
-  $('#hero').replaceChildren(pre,em,post||'')
-  for(const el of $$('[data-t]'))el.textContent=t(el.dataset.t)
+  const headline=document.createElement('span')
+  headline.className='caption'
+  headline.append(pre,em,post||'')
+  $('#hero').replaceChildren(headline)
+  $('#hero').setAttribute('aria-label',headline.textContent)
+  for(const el of $$('[data-t]')){
+    const text=t(el.dataset.t)
+    if(el.matches('#choose,#paste,#install,#privacy,#resume button,#drop div')){
+      const label=document.createElement('span')
+      label.className='caption'
+      label.textContent=text
+      el.replaceChildren(label)
+      el.setAttribute('aria-label',text)
+    }else el.textContent=text
+  }
+  $('#demo').setAttribute('aria-label',t('demo'))
   for(const el of $$('[data-tip]')) {
     el.title=t(el.dataset.tip)
     el.setAttribute('aria-label',el.title)
@@ -262,12 +309,12 @@ function localize(){
     if(!el.hasAttribute('data-t'))el.replaceChildren()
     el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon))
   }
-  $('#install').setAttribute('aria-label',t($('#install').dataset.t))
   $('#files').setAttribute('aria-label',t('choose'))
   $('#bar').setAttribute('aria-label',t('wait'))
   const kbd=document.createElement('kbd')
   kbd.textContent=mac?'⌘ V':'Ctrl V'
   $('#paste').append(kbd)
+  homeMode()
 }
 function update(changes) {
   const latest=read(slot.prefs)
@@ -431,12 +478,19 @@ function renderRows(result) {
 }
 function render(){
   const editing=pages.length>0
+  const changed=document.documentElement.hasAttribute('data-home')===editing
+  document.documentElement.toggleAttribute('data-home',!editing)
   document.body.classList.toggle('editing',editing)
   $('#home').hidden=editing
   $('#editor').hidden=!editing
   $('#resume').hidden=editing||!validPages(read(slot.draft,true))
   spot.move(editing?$('#work-spot'):$('#home-spot'),editing)
   spot.setReading(working)
+  if(changed){
+    homeMode()
+    $('#home').scrollTop=0
+    window.scrollTo(0,0)
+  }
   if(!editing){
     $('#rows').replaceChildren()
     $('#strip').replaceChildren()
@@ -904,6 +958,21 @@ $('#site').addEventListener('click',e=>{
   const target=e.target.closest('[data-act]')
   if(target&&!target.disabled)actions[target.dataset.act]?.(target)
 })
+// Standalone iOS can hand a drag on non-scrollable content to the root
+// rubber band. Only intercept one-finger movement on the home surface.
+// Sheets are siblings. Zooming and panning a magnified view stay native.
+const site=$('#site'),home=$('#home')
+function zoomState(){
+  site.classList.toggle('zoomed',(window.visualViewport?.scale||1)>1.01)
+}
+zoomState()
+window.visualViewport?.addEventListener('resize',zoomState,{passive:true})
+function anchorHome(e){
+  if(!e.cancelable||e.touches.length!==1||home.hidden||sheetOpen()||
+     (window.visualViewport?.scale||1)>1.01)return
+  if(home.contains(e.target)&&home.scrollHeight>home.clientHeight+1)return
+  e.preventDefault()
+}
 $('#files').addEventListener('change',e=>{
   if(e.target.files?.length)importImages(e.target.files)
   e.target.value=''
@@ -1037,9 +1106,13 @@ window.addEventListener('storage',e=>{
     sheets.refreshLibrary()
   }
   if(e.key===slot.prefs||e.key===null){
-    prefs.keep=read(slot.prefs)?.keep===true
-    const control=$('#sheet [data-pref=keep]')
-    if(control)control.checked=prefs.keep
+    const stored=preferences(read(slot.prefs))
+    for(const key of ['keep','minimal']){
+      prefs[key]=stored[key]
+      const control=$('#sheet [data-pref='+key+']')
+      if(control)control.checked=prefs[key]
+    }
+    homeMode()
   }
 })
 dark.addEventListener?.('change',theme)

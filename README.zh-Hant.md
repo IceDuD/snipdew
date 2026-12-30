@@ -29,6 +29,10 @@
 4. an array of
 ~~~
 
+開啟「設定 → 簡約模式」，首頁只顯示圖示和 Spot。單字表和設定裡的文字會照常顯示。
+
+輕點 Spot，它會跳一下。長按後放開，它會跳得更高。在 Spot 上左右滑動就能讓它轉圈，也可以用 **Tab** 選取 Spot，再按 **←** 或 **→**。
+
 ## 在電腦與手機上使用
 
 - **[Windows x64](./desktop/README.md)** — 下載後直接執行 Snipdew.exe，免安裝。內含英文辨識模型，需有 .NET Framework 4.8 與 Microsoft Edge WebView2 執行階段。

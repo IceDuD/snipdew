@@ -4,7 +4,7 @@ import { selector,showExcerpt } from './region.js'
 
 const esc=value=>String(value??'').replace(/[&"'<>]/g,c=>({'&':'&amp;','"':'&quot;',"'":'&#39;','<':'&lt;','>':'&gt;'}[c]))
 const repo='https://github.com/IceDuD/snipdew'
-const version='1.0.1'
+const version='1.1.0'
 export function createSheets(api) {
   const {t,prefs,icon,data}=api
   const dialog=document.getElementById('sheet')
@@ -74,11 +74,25 @@ export function createSheets(api) {
     show(t('cache'),note('privateNote','')+statusMarkup()+(!data().isDesktop?note('cacheHint'):'')+'<hr>'+item('help','info')+item('about','book'),'',{cache:api.retryCache,help:()=>help(privacy),about:()=>about(privacy)})
     status()
   }
+  function notice(text){
+    if(!dialog.open){
+      show(t('notice'),'<p role="alert">'+esc(text)+'</p>',btn('close'))
+      return
+    }
+    // Keep the user's unsubmitted input or settings when reporting errors.
+    const message=$('[data-notice]')||document.createElement('p')
+    message.dataset.notice=''
+    message.className='hint error'
+    message.setAttribute('role','alert')
+    message.textContent=text
+    $('.sheet-content').prepend(message)
+    message.scrollIntoView({block:'nearest'})
+  }
   function settings(){
     show(t('settings'),
       select('language',{auto:t('auto'),...names})+
       select('theme',{auto:t('auto'),light:t('light'),dark:t('dark')})+
-      toggle('motion')+toggle('keep','saveNote')+'<hr>'+
+      toggle('minimal','minimalHint')+toggle('motion')+toggle('keep','saveNote')+'<hr>'+
       item('help','info')+(!data().isDesktop&&!data().standalone?item('install','mobile'):'')+
       item('about','book')+statusMarkup()+
       '<p class="version">Snipdew · '+version+'</p>',
@@ -364,5 +378,5 @@ export function createSheets(api) {
       img.src=url
     }
   }
-  return {library,refreshLibrary,settings,help,install,privacy,format,manual,more,addText,entry,page,status,close,partial,resume}
+  return {library,refreshLibrary,settings,help,install,privacy,notice,format,manual,more,addText,entry,page,status,close,partial,resume}
 }

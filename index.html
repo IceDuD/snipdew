@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html lang="zh-Hans" data-home>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -25,6 +25,7 @@
   <link rel="icon" type="image/svg+xml" href="./icons/mark.svg">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preload" as="image" href="./icons/mark.svg" fetchpriority="high">
   <link rel="preload" as="font" type="font/woff2" href="./app/fonts/body.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="./app/fonts/title.woff2" crossorigin>
   <link rel="preload" as="image" href="./app/art/plush.webp">
@@ -33,6 +34,8 @@
   <link rel="modulepreload" href="./app/core.js">
   <link rel="modulepreload" href="./app/library.js">
   <link rel="modulepreload" href="./app/spot.js">
+  <link rel="modulepreload" href="./app/turn.js">
+  <link rel="modulepreload" href="./app/sculpt.js">
   <link rel="modulepreload" href="./app/icons.js">
   <link rel="modulepreload" href="./app/sheets.js">
   <link rel="modulepreload" href="./app/offline.js">
@@ -70,17 +73,19 @@
           </div>
           <h1 id="hero">把截图变成<em>词单</em></h1>
           <p class="brief" data-t="brief">一次选多张，自动提取英文单词和短语</p>
-          <div class="actions">
-            <button type="button" id="choose" class="btn primary" data-act="choose" data-icon="add" data-t="choose">选择截图</button>
-            <button type="button" id="paste" class="btn secondary" data-act="paste" data-icon="paste" data-t="paste" data-tip="pasteHint">粘贴</button>
-          </div>
-          <div class="after">
-            <span class="drag-hint" data-t="drag"></span>
-            <button type="button" id="demo" class="quiet" data-act="demo"><span data-t="demo"></span><span data-icon="right"></span></button>
+          <div class="launch">
+            <div class="actions">
+              <button type="button" id="choose" class="btn primary" data-act="choose" data-icon="add" data-t="choose">选择截图</button>
+              <button type="button" id="paste" class="btn secondary" data-act="paste" data-icon="paste" data-t="paste" data-tip="pasteHint">粘贴</button>
+            </div>
+            <div class="after">
+              <span class="drag-hint" data-t="drag"></span>
+              <button type="button" id="demo" class="quiet" data-act="demo"><span data-t="demo"></span><span data-icon="right"></span><span data-icon="demo"></span></button>
+            </div>
           </div>
           <div id="resume" hidden>
             <button type="button" class="btn mild compact" data-act="restore" data-icon="history" data-t="restore"></button>
-            <button type="button" class="round" data-act="discard" data-icon="close" data-tip="remove"></button>
+            <button type="button" class="round" data-act="discard" data-icon="trash" data-tip="discardDraft"></button>
           </div>
         </div>
       </section>

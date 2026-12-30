@@ -33,6 +33,10 @@ Use `{n}` in a custom title to keep the count up to date. You can turn off numbe
 
 Use the bookmark to save today’s list. In **Saved lists**, tap the copy icon beside any list to copy it without replacing the list you are editing.
 
+**Settings → Minimal mode** hides text on the home screen only, leaving the icons and Spot.
+
+Tap Spot for a hop. Hold and release to jump higher. Swipe left or right to spin Spot, or focus Spot with **Tab** and press **←** or **→**.
+
 ## On your phone
 
 | Device | Open [Snipdew](https://icedud.github.io/snipdew/) and follow these steps |

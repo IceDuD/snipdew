@@ -1,6 +1,6 @@
 /** Platform-independent list operations. Image data lives in memory only. */
 export const defaultPrefs = Object.freeze({
-  theme:'auto', language:'auto', motion:true, merge:true, dots:true,
+  theme:'auto', language:'auto', minimal:false, motion:true, merge:true, dots:true,
   numbers:true, heading:true, custom:'', keep:false
 })
 

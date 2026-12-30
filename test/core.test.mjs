@@ -12,6 +12,12 @@ const makePages=(...groups)=>{
 }
 const cn=translator('zh-Hans')
 const p=defaultPrefs
+test('older preferences keep the regular home until minimal mode is selected',()=>{
+  const old={language:'zh-Hant',theme:'dark',motion:false,dots:false,custom:'ABC {n}'}
+  assert.deepEqual(preferences(old),{...p,...old,minimal:false})
+  assert.deepEqual(preferences({...old,minimal:true}),{...p,...old,minimal:true})
+  for(const invalid of [null,1,'true','false',{}])assert.equal(preferences({minimal:invalid}).minimal,false)
+})
 test('resuming a batch preserves corrected rows and skips unsupported images',()=>{
   const job={file:{},status:'error',rows:[]}
   const inputs=[

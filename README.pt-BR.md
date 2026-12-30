@@ -29,6 +29,10 @@ Toque em **Ver um exemplo**. Cada imagem tem seis itens, mas **meadow** aparece 
 4. an array of
 ~~~
 
+Ative **Configurações → Modo minimalista** para ver só os ícones e o Spot na tela inicial. Os textos do editor e das configurações continuam visíveis.
+
+Toque no Spot para ele pular. Pressione e segure, depois solte para ele pular mais alto. Para fazê-lo girar, deslize o dedo sobre ele para a esquerda ou a direita, ou selecione o Spot com **Tab** e pressione **←** ou **→**.
+
 ## No computador e no celular
 
 - **[Windows x64](./desktop/README.md)** — Baixe e execute o Snipdew.exe sem precisar instalar o aplicativo. O modelo de reconhecimento de inglês já vem incluído. É necessário ter o .NET Framework 4.8 e o Microsoft Edge WebView2 Runtime.
