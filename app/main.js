@@ -25,6 +25,7 @@ function store(name,value,session=false) {
   }catch{return false}
 }
 const prefs=preferences(read(slot.prefs))
+let unsavedPrefs=false
 const library=createLibrary()
 const spot=createSpot($('#spot'))
 const offline=setupOffline(isDesktop,()=>sheets?.status())
@@ -244,8 +245,21 @@ function reset(){
 }
 function theme(){
   const mode=prefs.theme==='auto'?(dark.matches?'dark':'light'):prefs.theme
-  document.documentElement.dataset.mode=mode
-  $('#theme-color').content=mode==='dark'?'#10121a':'#fafbff'
+  const root=document.documentElement
+  root.dataset.mode=mode
+  // CSS owns both colors once loaded. Drop the pre-stylesheet paint overrides.
+  root.style.removeProperty('background-color')
+  root.style.removeProperty('color-scheme')
+  const tint=$('#theme-color')
+  if(tint)tint.content=getComputedStyle(root).getPropertyValue('--bg').trim()
+  const control=$('#sheet [data-pref=theme]')
+  if(control&&control.value!==prefs.theme)control.value=prefs.theme
+}
+function restoreTheme(){
+  // A frozen Home Screen window can miss media changes and storage events.
+  const stored=!unsavedPrefs&&read(slot.prefs)
+  if(stored)prefs.theme=preferences(stored).theme
+  theme()
 }
 function homeMode(){
   const root=document.documentElement
@@ -317,7 +331,8 @@ function localize(){
 function update(changes) {
   const latest=read(slot.prefs)
   Object.assign(prefs,preferences({...prefs,...latest,...changes}))
-  if(!store(slot.prefs,prefs))notify('saveFail')
+  unsavedPrefs=!store(slot.prefs,prefs)
+  if(unsavedPrefs)notify('saveFail')
   localize()
   render()
 }
@@ -1094,7 +1109,9 @@ $('#strip').addEventListener('drop',e=>{
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installed=e})
 window.addEventListener('appinstalled',()=>{installed=null;$('#install').hidden=true})
 window.addEventListener('pagehide',()=>{saveDraft();if(!working)engine?.dispose()})
-document.addEventListener('visibilitychange',()=>{if(document.hidden)saveDraft()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveDraft();else restoreTheme()})
+window.addEventListener('pageshow',restoreTheme)
+$('#sheet').addEventListener('close',theme)
 document.addEventListener('focusin',()=>requestAnimationFrame(ensureFocusVisible))
 window.visualViewport?.addEventListener('resize',ensureFocusVisible,{passive:true})
 window.addEventListener('resize',ensureFocusVisible,{passive:true})
@@ -1105,6 +1122,8 @@ window.addEventListener('storage',e=>{
   }
   if(e.key===slot.prefs||e.key===null){
     const stored=preferences(read(slot.prefs))
+    prefs.theme=stored.theme
+    theme()
     for(const key of ['keep','minimal']){
       prefs[key]=stored[key]
       const control=$('#sheet [data-pref='+key+']')

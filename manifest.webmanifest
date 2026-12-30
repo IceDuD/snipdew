@@ -7,8 +7,6 @@
   "description": "Turn English vocabulary screenshots into one editable list, right on your device.",
   "lang": "en",
   "display": "standalone",
-  "background_color": "#fafbff",
-  "theme_color": "#fafbff",
   "categories": [
     "education",
     "productivity",

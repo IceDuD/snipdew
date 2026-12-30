@@ -58,8 +58,7 @@ function surface(kind,outline,ox,oy,radius,steps) {
     const phi=Math.PI*(j/steps-.5),depth=Math.sin(phi),scale=Math.cos(phi)
     for(let i=0;i<ring;i++){
       const edgeX=outline[i*2]-ox,edgeY=outline[i*2+1]-oy
-      // A stuffed lobe is plump at the rim and gently blends into
-      // a smooth face. The rear has its own lower, rounder profile.
+      // The same soft curve runs down both sides of the profile.
       const length=Math.hypot(edgeX,edgeY)
       const ratio=kind===wool?1+(56/length-1)*.71*depth*depth:1
       const x=edgeX*scale*ratio
@@ -67,12 +66,14 @@ function surface(kind,outline,ox,oy,radius,steps) {
       let z=radius*depth
       if(kind===wool){
         const lobe=(length-55)*scale*scale
-        z+=depth*(lobe*.75+3.4*Math.sin(y*.124+depth*.55)*scale)
-        z+=scale*scale*(3.1*Math.sin(y*.096)-1.6*Math.cos(x*.10))
-        // Keep the front outline. Slim the stuffing before computing
-        // lighting and eye contact, with two soft lobes on the back.
-        const fold=depth<0?2.5*Math.cos(.157*y):.72*Math.cos(.125*y)
-        z=.8*z+depth*depth*fold
+        const d=Math.abs(depth)
+        z+=depth*(lobe*.75+3.4*Math.sin(y*.124+d*.55)*scale)
+        // Reflect the cheek curve through the rim. Smoothly fade the
+        // offset to zero at the join, preserving the width and eye contact.
+        const t=Math.min(1,2.4*d)
+        const blend=Math.sign(depth)*t*t*(3-2*t)
+        z+=blend*scale*scale*(3.1*Math.sin(y*.096)-1.6*Math.cos(x*.10))
+        z=.8*z+depth*d*(.72*Math.cos(.125*y))
       }else if(kind===felt){
         y+=5*depth*scale
       }
@@ -82,8 +83,15 @@ function surface(kind,outline,ox,oy,radius,steps) {
       v+=5
       if(j){
         const a=((j-1)*ring+i), b=(j-1)*ring+(i+1)%ring
-        faces[f++]=a; faces[f++]=b; faces[f++]=b+ring
-        faces[f++]=a; faces[f++]=b+ring; faces[f++]=a+ring
+        // Reflect the triangle diagonals too, including the last row
+        // at the tip where the profile is only a few pixels wide.
+        if(kind===wool&&j<=steps/2){
+          faces[f++]=a; faces[f++]=b; faces[f++]=a+ring
+          faces[f++]=b; faces[f++]=b+ring; faces[f++]=a+ring
+        }else{
+          faces[f++]=a; faces[f++]=b; faces[f++]=b+ring
+          faces[f++]=a; faces[f++]=b+ring; faces[f++]=a+ring
+        }
       }
     }
   }

@@ -3,9 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#fafbff" id="theme-color">
   <meta name="color-scheme" content="light dark">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SyPHAdxCbLvT/t/NinNR/n7PRwC6cYI1HKt27kPiXp4=' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <!-- Set the first frame before WebKit samples the edge, even on a slow start.
+       The CSP hash above covers just this script. See test/theme.test.mjs. -->
+  <script>
+    {
+      let theme
+      try { theme = JSON.parse(localStorage.getItem('snipdew.prefs.1'))?.theme } catch {}
+      const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+      const root = document.documentElement
+      const tint = document.createElement('meta')
+      tint.name = tint.id = 'theme-color'
+      tint.content = dark ? '#10121a' : '#fafbff'
+      root.dataset.mode = root.style.colorScheme = dark ? 'dark' : 'light'
+      root.style.backgroundColor = tint.content
+      document.head.append(tint)
+    }
+  </script>
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="多张背词截图，自动整理成一份可复制的英文词单。Snipdew turns vocabulary screenshots into a clean, editable word list on your device.">
   <meta property="og:title" content="Snipdew · 拾词">
@@ -44,6 +59,7 @@
   <script type="module" src="./app/main.js"></script>
 </head>
 <body>
+  <div id="top-edge" aria-hidden="true"></div>
   <div class="aura" aria-hidden="true"></div>
   <div id="site">
     <header class="top">
@@ -129,7 +145,10 @@
   </div>
   <input type="file" id="files" accept="image/*" multiple hidden>
   <div id="drop" hidden><div data-icon="image" data-t="drop"></div></div>
-  <dialog id="sheet" aria-labelledby="sheet-name"><div class="sheet-body"></div></dialog>
+  <dialog id="sheet" aria-labelledby="sheet-name">
+    <div id="sheet-edge" aria-hidden="true"></div>
+    <div class="sheet-body"></div>
+  </dialog>
   <div id="toast" role="status" aria-live="polite" hidden></div>
   <div id="live" role="status" class="sr-only"></div>
   <noscript>需要开启 JavaScript 才能在本机识别图片。Enable JavaScript to read images on this device.</noscript>

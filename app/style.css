@@ -263,20 +263,31 @@ dialog{
 dialog[open]{animation:rise .31s var(--ease)}
 dialog::backdrop{background:rgba(28,34,62,.25);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
 [data-mode=dark] dialog::backdrop{background:#0007}
-/* Keep the color under the system status bar stable when a sheet closes.
-   Some installed browsers reserve the bar outside the viewport (inset 0).
-   Leave the first pixels clear there too. The native backdrop still owns
-   the whole hit area, including the clear edge. */
+/* A narrow, opaque, viewport-wide surface for WebKit's status bar sampling.
+   A full-screen fixed page or a translucent overlay can retain the old tint.
+   Some installed browsers reserve the bar outside the viewport (inset 0). */
+@media (any-pointer:coarse),(display-mode:standalone),(max-width:680px){
+  :root{--edge:max(11px,calc(var(--safe-t) + 4px))}
+  #top-edge,#sheet-edge{
+    position:fixed;top:0;left:0;right:0;pointer-events:none;
+    height:var(--edge);background-color:var(--bg)
+  }
+  #top-edge{z-index:6}
+  /* The modal lives above the page. Give that layer the same solid edge
+     when switching themes, behind the sheet contents during the slide. */
+  .sheet-body{position:relative;background-color:var(--paper)}
+  /* Feather the moving light beneath the edge without dimming the logo. */
+  .aura::before{
+    content:"";position:absolute;inset:0 0 auto;height:calc(var(--edge) + 2.5vh + 18px);
+    background:linear-gradient(var(--bg) calc(100% - 18px),var(--fade))
+  }
+}
+/* Leave the edge clear while the native backdrop owns the whole hit area. */
 @supports selector(body:has(dialog[open])){
   @media (any-pointer:coarse),(display-mode:standalone),(max-width:680px){
-    body::before{
-      content:"";position:fixed;inset:0 0 auto;z-index:6;pointer-events:none;
-      height:calc(var(--safe-t) + 14px);
-      background:linear-gradient(var(--bg) calc(var(--safe-t) + 4px),var(--fade))
-    }
     #sheet::backdrop{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
     body:has(#sheet[open])::after{
-      content:"";position:fixed;inset:calc(var(--safe-t) + 5px) 0 0;z-index:81;pointer-events:none;
+      content:"";position:fixed;inset:var(--edge) 0 0;z-index:81;pointer-events:none;
       background:linear-gradient(rgba(28,34,62,0),rgba(28,34,62,.25) 30px);
       -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)
     }
@@ -513,7 +524,15 @@ textarea.field{min-height:9em;max-height:49vh;white-space:pre-wrap}
   #privacy .caption{display:none}
   #privacy .icon{width:20px;height:20px}
   #resume{grid-column:2;grid-row:5;margin-top:3px}
-  dialog,dialog.wide{max-height:calc(97dvh - var(--keyboard,0px));margin-bottom:var(--keyboard,auto)}
+  /* Keep short landscape panels clear of the status bar. */
+  dialog,dialog.wide{
+    max-height:calc(100dvh - 2 * var(--edge,1.5dvh) - var(--keyboard,0px));
+  }
+  /* On wide screens center the panel above the keyboard. On narrow
+     screens retain the bottom sheet's flush lower edge. */
+  @media (min-width:601px){
+    dialog,dialog.wide{bottom:var(--keyboard,0px)}
+  }
   .sheet-head{padding-block:3px 0}
   .sheet-actions{padding-block:7px}
   .sheet-content{padding-block:5px}

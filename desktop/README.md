@@ -17,7 +17,7 @@ Snipdew asks before closing during recognition or when your current list has not
 Use PowerShell 7 on Windows x64. Run this command at the repository root.
 
 ```powershell
-pwsh -File .\desktop\build.ps1 -Site . -Out .\dist\Snipdew.exe -Version 1.1.1 -Verify
+pwsh -File .\desktop\build.ps1 -Site . -Out .\dist\Snipdew.exe -Version 1.1.2 -Verify
 ```
 
 The build uses the .NET Framework C# compiler included with Windows. It verifies the pinned [Microsoft.Web.WebView2 1.0.4402.50 package](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4402.50) against the SHA-256 in `build.ps1`. Add `-SdkPackage "D:\offline\microsoft.web.webview2.1.0.4402.50.nupkg"` to build without network access. `-Icon` accepts a square PNG of at least 256 pixels. The default is `icons/icon-512.png`.

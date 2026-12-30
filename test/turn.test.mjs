@@ -209,6 +209,32 @@ test('the face travels across a solid body, disappears on the back and returns',
   near(view(360).center,front.center,.1)
 })
 
+test('both side views have matching cheek and back curves without widening the body',()=>{
+  let pixels
+  const render=sculpt({getContext:()=>({
+    createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),
+    putImageData:raw=>{pixels=raw.data}
+  })})
+  for(const sign of [-1,1]){
+    render({drawImage(){}},{angle:sign*lap/4,scale:3})
+    let widest=0
+    // Measure the solid fabric, ignoring wispy fibers, eyes and hat.
+    for(let y=90*3;y<144*3;y++){
+      let left=480,right=-1
+      for(let x=0;x<480;x++){
+        const i=(y*480+x)*4
+        if(pixels[i+3]===255&&pixels[i+2]-pixels[i]>60){
+          left=Math.min(left,x);right=x
+        }
+      }
+      assert.ok(right>left)
+      assert.ok(Math.abs(left+right-479)<=1)
+      widest=Math.max(widest,right-left+1)
+    }
+    assert.ok(widest>=242&&widest<=246)
+  }
+})
+
 test('the back keeps its broad highlight without radial seams or harsh grain',()=>{
   let pixels
   const render=sculpt({getContext:()=>({
